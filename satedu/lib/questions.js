@@ -5,7 +5,7 @@
 // type: 'mc' (trắc nghiệm, answer = chỉ số đáp án) | 'spr' (điền đáp án, answer = giá trị số)
 // Thêm đề mới: thêm câu hỏi vào QUESTIONS rồi khai báo trong TESTS.
 
-window.QUESTIONS = [
+export const QUESTIONS = [
   // ───────── Reading & Writing · Information and Ideas ─────────
   { id: 'i1', section: 'rw', domain: 'info', diff: 1, type: 'mc',
     passage: 'Honeybees in cities often have access to a wider variety of flowering plants than bees in farmland, where large fields are typically planted with a single crop. Researchers found that urban hives produced more honey on average and showed lower rates of certain diseases than rural hives.',
@@ -217,7 +217,7 @@ window.QUESTIONS = [
 
 // Mỗi đề gồm 1 câu cho mỗi domain (4 RW + 4 Math).
 // free: true → người dùng miễn phí làm được. Các đề còn lại cần gói Gia sư AI.
-window.TESTS = [1, 2, 3, 4, 5, 6].map((n) => {
+export const TESTS = [1, 2, 3, 4, 5, 6].map((n) => {
   const pick = (p) => p + n;
   return {
     id: 't' + n,

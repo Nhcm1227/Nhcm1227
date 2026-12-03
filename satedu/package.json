@@ -11,6 +11,8 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "latest"
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "jose": "^6.2.19"
   }
 }
