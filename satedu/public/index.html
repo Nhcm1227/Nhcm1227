@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SATedu — Luyện thi Digital SAT cùng Gia sư AI</title>
+  <meta name="description" content="SATedu: luyện thi Digital SAT với Gia sư AI — chấm điểm, dự đoán điểm, phân tích điểm mạnh/yếu và lập lộ trình học cá nhân hóa." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#/" class="logo"><span class="logo-mark">S</span><span>SAT<b>edu</b></span></a>
+      <button class="menu-btn" id="menuBtn" aria-label="Mở menu">☰</button>
+      <nav class="nav" id="nav">
+        <a href="#/dashboard" data-route="dashboard">Tổng quan</a>
+        <a href="#/tests" data-route="tests">Kho đề</a>
+        <a href="#/practice" data-route="practice">Luyện theo dạng</a>
+        <a href="#/roadmap" data-route="roadmap">Lộ trình AI</a>
+        <a href="#/tutor" data-route="tutor">Gia sư AI</a>
+        <a href="#/pricing" data-route="pricing">Bảng giá</a>
+        <span id="navUser"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="#/" class="logo"><span class="logo-mark">S</span><span>SAT<b>edu</b></span></a>
+        <p class="muted">Nền tảng luyện thi Digital SAT ứng dụng AI cho học sinh Việt Nam.</p>
+      </div>
+      <div class="muted small">
+        SAT® là thương hiệu đã đăng ký của College Board, không liên kết và không bảo trợ SATedu.<br />
+        Điểm dự đoán là ước tính dựa trên bài làm trên SATedu, không phải điểm chính thức.
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

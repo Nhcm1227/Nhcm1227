@@ -1,0 +1,16 @@
+{
+  "name": "satedu",
+  "version": "1.0.0",
+  "description": "SATedu — luyện thi Digital SAT cùng Gia sư AI",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}
