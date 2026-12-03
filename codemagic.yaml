@@ -1,0 +1,37 @@
+# Builds Memento for iOS in the cloud (no Mac needed) and uploads it to TestFlight.
+# One-time setup on codemagic.io: connect this repository, add an App Store Connect API key
+# integration named "memento_asc", and set the bundle id com.mementoclock.app in App Store Connect.
+workflows:
+  ios-testflight:
+    name: Memento iOS to TestFlight
+    working_directory: memento-ios
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: memento_asc
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.mementoclock.app
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Install and sync
+        script: |
+          npm ci || npm install
+          npx cap sync ios
+      - name: Signing
+        script: xcode-project use-profiles
+      - name: Build number
+        script: |
+          cd ios/App
+          agvtool new-version -all $(($BUILD_NUMBER + 1))
+      - name: Build ipa
+        script: |
+          xcode-project build-ipa --project "ios/App/App.xcodeproj" --scheme "App"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

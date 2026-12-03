@@ -11,8 +11,8 @@ export default handle(async (req, res) => {
   sameOrigin(req);
   const u = await requireUser(req);
   const b = await readJson(req);
-  if (!checkPassword(String(b.password || ''), u.salt, u.hash)) throw new HttpError(403, 'Mật khẩu không đúng.');
-  if (u.role === 'admin') throw new HttpError(400, 'Tài khoản quản trị không tự xóa được. Hãy bỏ quyền quản trị trước.');
+  if (!checkPassword(String(b.password || ''), u.salt, u.hash)) throw new HttpError(403, 'Wrong password.');
+  if (u.role === 'admin') throw new HttpError(400, 'Admin accounts cannot delete themselves. Remove admin rights first.');
 
   await updateDoc(BOARD_PATH, (doc) => {
     if (!doc || !doc.entries[u.id]) return undefined;
@@ -21,7 +21,7 @@ export default handle(async (req, res) => {
   });
   const orders = (await getMany(await listPaths('orders/'))).filter((o) => o.uid === u.id);
   for (const o of orders) {
-    await updateDoc(orderPath(o.orderCode), (x) => { x.email = '(đã xóa)'; return x; });
+    await updateDoc(orderPath(o.orderCode), (x) => { x.email = '(deleted)'; return x; });
   }
   await delDoc(dataPath(u.id));
   await delDoc(emailPath(u.email));

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You · Memento</title>
+<meta name="description" content="Your account, plan and settings.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memento">
+<meta property="og:title" content="You · Memento">
+<meta property="og:description" content="Your account, plan and settings.">
+<meta property="og:image" content="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-tab="you">
+<div class="col">
+<header class="top"><h1>You</h1><a class="brand" href="/">Memento</a></header>
+<main>
+  <section id="out" hidden>
+    <div class="seg" role="group" aria-label="Mode"><button type="button" id="mUp" aria-pressed="true">Create account</button><button type="button" id="mIn" aria-pressed="false">Sign in</button></div>
+    <form id="auth" novalidate style="display:flex;flex-direction:column;gap:12px">
+      <div class="field" id="nameF"><label class="label" for="name">Name (optional)</label><input type="text" id="name" maxlength="60" autocomplete="nickname"></div>
+      <div class="field"><label class="label" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
+      <div class="field"><label class="label" for="pass">Password, 8+ characters</label><input type="password" id="pass" autocomplete="new-password" required></div>
+      <p class="err" id="authErr" role="alert"></p>
+      <button class="btn red" type="submit" id="authBtn">Create account · 3 days free</button>
+      <p class="dim small" id="authNote">Everything you entered on this device moves into your account.</p>
+    </form>
+  </section>
+  <section id="in" hidden>
+    <span class="label">Signed in</span>
+    <p class="serif" style="font-size:26px" id="who">&nbsp;</p>
+    <p class="dim small" id="email2">&nbsp;</p>
+  </section>
+  <nav class="rows" aria-label="Settings">
+    <a class="row" href="/premium"><span class="grow"><span class="k">Premium</span><span class="v" id="planV">&nbsp;</span></span></a>
+    <a class="row" href="/profile"><span class="grow"><span class="k">Health profile</span><span class="v">Habits and conditions</span></span></a>
+    <a class="row" href="/certificate"><span class="grow"><span class="k">Death certificate</span><span class="v">Share your date</span></span></a>
+    <a class="row" href="/terms"><span class="grow"><span class="k">Terms and privacy</span><span class="v">What we keep and why</span></span></a>
+    <a class="row" href="/admin" id="adminRow" hidden><span class="grow"><span class="k">Admin</span><span class="v">Users, revenue, orders</span></span></a>
+  </nav>
+  <section id="install" hidden>
+    <span class="label">Install</span>
+    <p class="dim small" id="installText">Add Memento to your home screen to use it like an app.</p>
+    <button class="btn" type="button" id="installBtn" hidden>Install</button>
+  </section>
+  <section id="danger" hidden>
+    <button class="btn" type="button" id="logout">Sign out</button>
+    <details>
+      <summary class="linkbtn" style="list-style:none;padding:8px 0">Delete account</summary>
+      <form id="del" novalidate style="display:flex;flex-direction:column;gap:10px;padding-top:8px">
+        <p class="dim small">Deletes your profile, tasks, hours and leaderboard entry. This cannot be undone.</p>
+        <input type="password" id="delPass" autocomplete="current-password" placeholder="Your password" aria-label="Password">
+        <button class="btn" type="submit">Delete forever</button>
+        <p class="err" id="delErr" role="alert"></p>
+      </form>
+    </details>
+  </section>
+</main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<script src="/assets/core.js"></script>
+<script>
+M.boot().then(function (S) {
+  var $ = M.$, u = S.srv.user, mode = "up", p = M.plan();
+  var next = new URLSearchParams(location.search).get("next");
+  $("out").hidden = !!u; $("in").hidden = !u; $("danger").hidden = !u; $("adminRow").hidden = !(u && u.role === "admin");
+  if (u) { $("who").textContent = u.name || u.email; $("email2").textContent = u.email; }
+  $("planV").textContent = p.kind === "paid" ? "Active, " + M.dur(p.left) + " left" : p.kind === "trial" ? "Free trial, " + M.dur(p.left) + " left" : p.kind === "free" ? "Trial ended" : "3 days free with an account";
+  function setMode(m) {
+    mode = m; $("mUp").setAttribute("aria-pressed", String(m === "up")); $("mIn").setAttribute("aria-pressed", String(m === "in"));
+    $("nameF").hidden = m !== "up"; $("authNote").hidden = m !== "up"; $("authErr").textContent = "";
+    $("authBtn").textContent = m === "up" ? "Create account \u00b7 3 days free" : "Sign in";
+    $("pass").setAttribute("autocomplete", m === "up" ? "new-password" : "current-password");
+  }
+  $("mUp").addEventListener("click", function () { setMode("up"); });
+  $("mIn").addEventListener("click", function () { setMode("in"); });
+  $("auth").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("email").value.trim(), pass = $("pass").value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("authErr").textContent = "That email does not look right."; return; }
+    if (pass.length < 8) { $("authErr").textContent = "Password needs at least 8 characters."; return; }
+    $("authBtn").disabled = true;
+    var body = { email: email, password: pass }; if (mode === "up") body.name = $("name").value.trim();
+    M.api(mode === "up" ? "auth/register" : "auth/login", { method: "POST", body: body }).then(function (x) {
+      if (!x.ok) { $("authBtn").disabled = false; $("authErr").textContent = x.j.error || "That did not work. Try again."; return; }
+      var go = function () { location.href = next && next.charAt(0) === "/" ? next : "/"; };
+      if (mode === "up") { S.srv.user = x.j.user; try { localStorage.setItem("m-owner", JSON.stringify(x.j.user.id)); } catch (er) {} M.pushSync().then(go); } else go();
+    });
+  });
+  $("logout").addEventListener("click", function () {
+    M.pushSync().then(function () { return M.api("auth/logout", { method: "POST", body: {} }); }).then(function () { M.clearLocal(); location.href = "/"; });
+  });
+  $("del").addEventListener("submit", function (e) {
+    e.preventDefault();
+    M.api("account/delete", { method: "POST", body: { password: $("delPass").value } }).then(function (x) {
+      if (!x.ok) { $("delErr").textContent = x.j.error || "Could not delete."; return; }
+      M.clearLocal(); location.href = "/";
+    });
+  });
+  var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!standalone && !S.native) {
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { $("install").hidden = false; $("installText").textContent = "In Safari, tap Share, then \u201cAdd to Home Screen\u201d."; }
+    var deferred;
+    addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; $("install").hidden = false; $("installBtn").hidden = false; });
+    $("installBtn").addEventListener("click", function () { if (deferred) { deferred.prompt(); deferred = null; } });
+  }
+  setMode(next ? "in" : "up");
+});
+</script>
+</body>
+</html>

@@ -6,5 +6,6 @@ import { PRICE, PACKS } from '../_lib/plan.js';
 export default handle(async (req, res) => {
   allow(req, 'GET');
   const u = await currentUser(req);
-  ok(res, { user: u ? publicUser(u) : null, pay: methods(), price: PRICE, packs: PACKS, now: Date.now() });
+  const ads = process.env.ADSENSE_CLIENT ? { client: process.env.ADSENSE_CLIENT, slot: process.env.ADSENSE_SLOT || '' } : null;
+  ok(res, { user: u ? publicUser(u) : null, pay: methods(), price: PRICE, packs: PACKS, ads, now: Date.now() });
 });

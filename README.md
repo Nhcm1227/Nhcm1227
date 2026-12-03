@@ -9,6 +9,5 @@ Nhcm1227/Nhcm1227 is a ✨ special ✨ repository because its `README.md` (this 
 You can click the Preview link to take a look at your changes.
 --->
 
-## ⏳ Đồng hồ đời người
-Ứng dụng đếm ngược những ngày còn lại để nhắc mình sống như hôm nay là ngày cuối cùng.
-Mở file [`dong-ho-doi-nguoi/index.html`](dong-ho-doi-nguoi/index.html) bằng trình duyệt là dùng được.
+## Memento
+A life countdown that turns your habits into a date. Web: https://dong-ho-doi-nguoi.vercel.app · code in `dong-ho-doi-nguoi/`, iOS shell in `memento-ios/`.

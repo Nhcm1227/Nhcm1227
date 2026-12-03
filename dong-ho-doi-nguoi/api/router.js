@@ -1,5 +1,5 @@
-// Một hàm máy chủ duy nhất nhận mọi yêu cầu /api/* rồi chuyển đến đúng chỗ xử lý.
-// (Gói Hobby của Vercel giới hạn 12 hàm cho mỗi lần triển khai.)
+// One serverless function receives every /api/* request and dispatches it.
+// (Vercel Hobby allows at most 12 functions per deployment.)
 import register from './_routes/auth/register.js';
 import login from './_routes/auth/login.js';
 import logout from './_routes/auth/logout.js';
@@ -16,6 +16,7 @@ import adminOverview from './_routes/admin/overview.js';
 import adminAction from './_routes/admin/action.js';
 import board from './_routes/board.js';
 import accountDelete from './_routes/account-delete.js';
+import adsTxt from './_routes/ads-txt.js';
 
 const ROUTES = {
   'auth/register': register,
@@ -34,6 +35,7 @@ const ROUTES = {
   'admin/action': adminAction,
   'board': board,
   'account/delete': accountDelete,
+  'ads.txt': adsTxt,
 };
 
 export default async function router(req, res) {
@@ -45,7 +47,7 @@ export default async function router(req, res) {
   if (!fn) {
     res.statusCode = 404;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    return res.end(JSON.stringify({ error: 'Không tìm thấy.' }));
+    return res.end(JSON.stringify({ error: 'Not found.' }));
   }
   return fn(req, res);
 }

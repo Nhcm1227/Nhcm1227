@@ -11,14 +11,14 @@ export default handle(async (req, res) => {
   const b = await readJson(req);
   const months = Number(b.months);
   const method = b.method === 'card' ? 'card' : 'qr';
-  if (!PACKS.includes(months)) throw new HttpError(400, 'Gói không hợp lệ.');
+  if (!PACKS.includes(months)) throw new HttpError(400, 'Unknown plan.');
 
   const p = providers();
   const provider = method === 'card' ? (p.vnpay ? 'vnpay' : null) : (p.payos ? 'payos' : p.vnpay ? 'vnpay' : null);
   if (!provider) {
     throw new HttpError(503, method === 'card'
-      ? 'Thanh toán bằng thẻ Visa / Mastercard chưa được bật. Hãy chọn quét mã QR hoặc thử lại sau.'
-      : 'Thanh toán bằng mã QR chưa được bật. Thử lại sau.');
+      ? 'Card payment is not available yet. Use QR or try again later.'
+      : 'QR payment is not available yet. Try again later.');
   }
 
   const orderCode = newOrderCode();
@@ -36,17 +36,17 @@ export default handle(async (req, res) => {
       const link = await (await payos()).paymentRequests.create({
         orderCode,
         amount,
-        description: `DHDN${months}T`,
-        items: [{ name: `Goi Nguoi Song ${months} thang`, quantity: 1, price: amount }],
-        returnUrl: `${origin}/?pay=return&order=${orderCode}`,
-        cancelUrl: `${origin}/?pay=cancel&order=${orderCode}`,
+        description: `MEMENTO${months}M`,
+        items: [{ name: `Memento Premium ${months} mo`, quantity: 1, price: amount }],
+        returnUrl: `${origin}/premium?pay=return&order=${orderCode}`,
+        cancelUrl: `${origin}/premium?pay=cancel&order=${orderCode}`,
       });
       url = link.checkoutUrl;
     } else {
       url = vnpayCheckoutUrl({
         orderCode,
         amount,
-        info: `Thanh toan goi Nguoi Song ${months} thang, don ${orderCode}`,
+        info: `Memento Premium ${months} months, order ${orderCode}`,
         returnUrl: `${origin}/api/pay/vnpay-return`,
         ip: clientIp(req),
         bankCode: method === 'card' ? 'INTCARD' : 'VNPAYQR',
@@ -55,7 +55,7 @@ export default handle(async (req, res) => {
   } catch (e) {
     console.error('create payment failed', e);
     await markStatus(orderCode, 'FAILED');
-    throw new HttpError(502, 'Không tạo được phiên thanh toán. Thử lại sau ít phút.');
+    throw new HttpError(502, 'Could not start checkout. Try again in a few minutes.');
   }
   ok(res, { url, orderCode });
 });

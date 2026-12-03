@@ -7,7 +7,7 @@ export default handle(async (req, res) => {
   allow(req, 'GET');
   const q = query(req);
   const code = Number(q.vnp_TxnRef) || 0;
-  if (!providers().vnpay || !vnpVerify(q)) return redirect(res, `/?pay=fail&order=${code}`);
+  if (!providers().vnpay || !vnpVerify(q)) return redirect(res, `/premium?pay=fail&order=${code}`);
   const success = q.vnp_ResponseCode === '00' && q.vnp_TransactionStatus === '00';
   if (success) {
     const doc = await getDoc(orderPath(code));
@@ -15,5 +15,5 @@ export default handle(async (req, res) => {
       await markPaid(code, { amount: doc.data.amount, ref: q.vnp_TransactionNo });
     }
   }
-  redirect(res, `/?pay=${success ? 'return' : 'cancel'}&order=${code}`);
+  redirect(res, `/premium?pay=${success ? 'return' : 'cancel'}&order=${code}`);
 });

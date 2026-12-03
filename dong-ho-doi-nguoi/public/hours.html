@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hours · Memento</title>
+<meta name="description" content="Buy hours of life with things that are good for you. Lose them to the rest.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memento">
+<meta property="og:title" content="Hours · Memento">
+<meta property="og:description" content="Buy hours of life with things that are good for you. Lose them to the rest.">
+<meta property="og:image" content="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-tab="hours">
+<div class="col">
+<header class="top"><h1>Hours</h1><a class="brand" href="/">Memento</a></header>
+<main>
+  <section>
+    <span class="label">Balance</span>
+    <div class="num" style="font-size:44px;line-height:1.1" id="bal">0m</div>
+    <p class="dim small" id="today">&nbsp;</p>
+    <p class="dim small">Every hour lands on your clock. Nobody sells life for money. Here you pay in effort.</p>
+  </section>
+  <section><span class="label">Earn</span><div class="rows" id="earn"></div></section>
+  <section><span class="label">Lose</span><div class="rows" id="lose"></div></section>
+  <section><span class="label">Recent</span><div class="rows" id="log"></div></section>
+  <p class="note">Population averages from large studies, not promises to one person. Each item has a daily cap.</p>
+  <div data-ad hidden></div>
+</main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<script src="/assets/core.js"></script>
+<script>
+M.boot().then(function (S) {
+  var $ = M.$;
+  function sod() { var d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function count(id) { var s = sod(); return S.bought.filter(function (e) { return e.id === id && e.at >= s; }).length; }
+  function row(w) {
+    var n = count(w.id), full = n >= w.cap;
+    return '<div class="row"><span class="grow"><span class="k">' + w.name + '</span><span class="v">' + w.src + " · today " + n + "/" + w.cap + "</span></span>" +
+      '<span class="num ' + (w.sell ? "red" : "") + '" style="min-width:70px;text-align:right">' + M.hstr(w.h) + "</span>" +
+      '<button class="btn" type="button" data-w="' + w.id + '"' + (full ? " disabled" : "") + ">" + (w.sell ? "Did it" : "Earn") + "</button></div>";
+  }
+  function render() {
+    var total = S.bought.reduce(function (s, e) { return s + e.h; }, 0), s0 = sod();
+    var today = S.bought.filter(function (e) { return e.at >= s0; }).reduce(function (s, e) { return s + e.h; }, 0);
+    $("bal").textContent = M.hstr(total); $("bal").className = "num" + (total < 0 ? " red" : "");
+    $("today").textContent = "Today " + M.hstr(today);
+    $("earn").innerHTML = M.WARES.filter(function (w) { return !w.sell; }).map(row).join("");
+    $("lose").innerHTML = M.WARES.filter(function (w) { return w.sell; }).map(row).join("");
+    var recent = S.bought.slice(-6).reverse();
+    $("log").innerHTML = recent.length ? recent.map(function (e) {
+      var w = M.WARES.filter(function (x) { return x.id === e.id; })[0] || { name: e.id };
+      return '<div class="row"><span class="grow"><span class="k">' + w.name + '</span><span class="v">' + M.time(new Date(e.at)) + ", " + M.date(new Date(e.at)) + '</span></span><span class="num">' + M.hstr(e.h) + '</span><button class="linkbtn" type="button" data-undo="' + e.at + '">Undo</button></div>';
+    }).join("") : '<p class="empty">No entries yet.</p>';
+  }
+  document.querySelector("main").addEventListener("click", function (e) {
+    var id = e.target.getAttribute("data-w"), undo = e.target.getAttribute("data-undo");
+    if (id) {
+      var w = M.WARES.filter(function (x) { return x.id === id; })[0];
+      if (!w || count(id) >= w.cap) return;
+      S.bought.push({ id: id, h: w.h, at: Date.now() }); M.save(); render();
+      M.toast((w.sell ? "Lost " : "Earned ") + M.hstr(Math.abs(w.h)).replace(/^[+\u2212]/, "") + ".");
+    } else if (undo) {
+      S.bought = S.bought.filter(function (x) { return String(x.at) !== undo; }); M.save(); render();
+    }
+  });
+  render();
+});
+</script>
+</body>
+</html>

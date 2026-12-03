@@ -92,7 +92,7 @@ try {
   let paidDays = (r.json.user.paidUntil - Date.now()) / 864e5;
   assert.equal(r.json.user.plan.kind, 'paid'); assert.ok(paidDays > 29.9 && paidDays <= 30); step('tài khoản lên gói trả phí 30 ngày');
   r = await a('/api/pay/vnpay-return?' + qs(ipn));
-  assert.equal(r.status, 302); assert.equal(r.location, `/?pay=return&order=${code}`);
+  assert.equal(r.status, 302); assert.equal(r.location, `/premium?pay=return&order=${code}`);
   r = await a('/api/me');
   assert.ok(Math.abs((r.json.user.paidUntil - Date.now()) / 864e5 - paidDays) < 0.01); step('trang quay về không cộng thêm lần nữa');
 

@@ -23,7 +23,7 @@ export default handle(async (req, res) => {
     return ok(res, { joined: false });
   }
   const nick = cleanNick(b.nick);
-  if (!nick) throw new HttpError(400, 'Tên hiển thị cần từ 2 đến 24 ký tự.');
+  if (!nick) throw new HttpError(400, 'Display name needs 2 to 24 characters.');
   const d = await getDoc(dataPath(u.id));
   const entry = boardEntry(u.id, nick, b.life, d ? d.data : null);
   await updateDoc(BOARD_PATH, (doc) => {

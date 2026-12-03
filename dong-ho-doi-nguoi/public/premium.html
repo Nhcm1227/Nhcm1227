@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Premium · Memento</title>
+<meta name="description" content="No ads, unlimited tasks and an alarm at every deadline.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memento">
+<meta property="og:title" content="Premium · Memento">
+<meta property="og:description" content="No ads, unlimited tasks and an alarm at every deadline.">
+<meta property="og:image" content="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-tab="you">
+<div class="col">
+<header class="top"><h1>Premium</h1><a class="brand" href="/">Memento</a></header>
+<main>
+  <section>
+    <p class="serif" style="font-size:30px;line-height:1.15">Buy back your attention.</p>
+    <div class="rows">
+      <div class="row"><span class="grow"><span class="k">No ads</span></span></div>
+      <div class="row"><span class="grow"><span class="k">Unlimited tasks</span><span class="v">Free plan keeps 3 open tasks</span></span></div>
+      <div class="row"><span class="grow"><span class="k">An alarm at every deadline</span><span class="v">On screen, and as a notification where allowed</span></span></div>
+      <div class="row"><span class="grow"><span class="k">Your data on every device</span></span></div>
+    </div>
+    <p class="dim small" id="status">&nbsp;</p>
+  </section>
+  <section id="buy">
+    <span class="label">Choose a period</span>
+    <div class="seg" id="packs" role="radiogroup" aria-label="Period"></div>
+    <p class="num" id="price">&nbsp;</p>
+    <button class="btn red block" type="button" id="qr">Pay by bank QR</button>
+    <button class="btn block" type="button" id="card">Pay by Visa / Mastercard</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="dim small">Payments are handled by payOS (QR) and VNPAY (cards). Memento never sees your card. No automatic renewal: you pay for the period you choose.</p>
+  </section>
+  <section id="nativeNote" hidden>
+    <p class="dim">Premium can't be purchased inside the app yet.</p>
+  </section>
+</main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<script src="/assets/core.js"></script>
+<script>
+M.boot().then(function (S) {
+  var $ = M.$, months = 1, q = new URLSearchParams(location.search), p = M.plan();
+  $("status").textContent = p.kind === "paid" ? "Premium is active for " + M.dur(p.left) + "." : p.kind === "trial" ? "Free trial: " + M.dur(p.left) + " left." : p.kind === "free" ? "Your trial has ended." : "Create an account to start 3 free days.";
+  if (S.native) { $("buy").hidden = true; $("nativeNote").hidden = false; }
+  $("packs").innerHTML = (S.srv.packs || [1, 3, 6, 12]).map(function (m) { return '<button type="button" data-m="' + m + '">' + m + (m === 1 ? " month" : " months") + "</button>"; }).join("");
+  function render() {
+    document.querySelectorAll("#packs button").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-m")) === months)); });
+    $("price").textContent = M.fmt(S.srv.price * months) + " VND" + (months > 1 ? " · " + M.fmt(S.srv.price) + " VND a month" : "");
+    $("qr").disabled = !S.srv.pay.qr; $("card").disabled = !S.srv.pay.card;
+    if (!S.srv.pay.qr && !S.srv.pay.card) $("err").textContent = "Checkout opens soon.";
+  }
+  $("packs").addEventListener("click", function (e) { var m = e.target.getAttribute("data-m"); if (m) { months = Number(m); render(); } });
+  function pay(method) {
+    if (!S.srv.user) { location.href = "/account?next=/premium"; return; }
+    $("err").textContent = "Opening checkout\u2026"; $("qr").disabled = $("card").disabled = true;
+    M.api("pay/create", { method: "POST", body: { months: months, method: method } }).then(function (x) {
+      if (x.ok && x.j.url) { location.href = x.j.url; return; }
+      $("err").textContent = x.j.error || "Could not open checkout."; render();
+    });
+  }
+  $("qr").addEventListener("click", function () { pay("qr"); });
+  $("card").addEventListener("click", function () { pay("card"); });
+  render();
+  var st = q.get("pay"), order = q.get("order");
+  if (st) {
+    history.replaceState(null, "", "/premium");
+    if (st === "cancel" || st === "fail") { M.toast(st === "cancel" ? "Payment cancelled. You were not charged." : "Payment failed. You were not charged.", true); return; }
+    var tries = 0;
+    (function check() {
+      M.api("pay/check?order=" + encodeURIComponent(order)).then(function (x) {
+        var o = x.j.order;
+        if (o && o.status === "PAID") { S.srv.user = x.j.user; M.toast("Paid. Premium until " + M.date(new Date(x.j.user.paidUntil)) + "."); $("status").textContent = "Premium is active."; M.ads(); }
+        else if (o && o.status === "PENDING" && ++tries < 10) { M.toast("Waiting for the payment to confirm\u2026"); setTimeout(check, 3000); }
+        else if (o) M.toast("No payment received for this order yet. If you were charged, Premium activates within minutes.", true);
+      });
+    })();
+  }
+});
+</script>
+</body>
+</html>

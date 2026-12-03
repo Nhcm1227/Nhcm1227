@@ -21,7 +21,7 @@ export default handle(async (req, res) => {
     bought: Array.isArray(b.bought) ? b.bought.slice(-5000) : [],
     updatedAt: Date.now(),
   };
-  if (JSON.stringify(data).length > 400 * 1024) throw new HttpError(413, 'Dữ liệu quá lớn. Hãy xóa bớt việc đã xong.');
+  if (JSON.stringify(data).length > 400 * 1024) throw new HttpError(413, 'Too much data. Delete some finished tasks.');
   await putDoc(dataPath(u.id), data);
   // Đang trên bảng xếp hạng thì cập nhật luôn con số của mình.
   if (b.life !== undefined) {

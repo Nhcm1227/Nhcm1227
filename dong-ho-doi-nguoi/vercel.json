@@ -39,8 +39,19 @@
   "buildCommand": "npm run build",
   "rewrites": [
     {
+      "source": "/ads.txt",
+      "destination": "/api/router?__route=ads.txt"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/router?__route=$1"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/dieu-khoan",
+      "destination": "/terms",
+      "permanent": true
     }
   ]
 }

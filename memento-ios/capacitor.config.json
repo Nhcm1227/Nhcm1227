@@ -1,0 +1,20 @@
+{
+  "appId": "com.mementoclock.app",
+  "appName": "Memento",
+  "webDir": "www",
+  "backgroundColor": "#0a0a0a",
+  "server": {
+    "url": "https://dong-ho-doi-nguoi.vercel.app",
+    "cleartext": false,
+    "allowNavigation": ["dong-ho-doi-nguoi.vercel.app"]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0a0a0a",
+    "appendUserAgent": "MementoApp",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#b3140d" }
+  }
+}

@@ -11,14 +11,14 @@ export default handle(async (req, res) => {
   const email = normEmail(b.email);
   const password = String(b.password || '');
   const name = String(b.name || '').trim().slice(0, 60);
-  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new HttpError(400, 'Email không hợp lệ.');
-  if (password.length < 8 || password.length > 200) throw new HttpError(400, 'Mật khẩu cần ít nhất 8 ký tự.');
+  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw new HttpError(400, 'That email does not look right.');
+  if (password.length < 8 || password.length > 200) throw new HttpError(400, 'Password needs at least 8 characters.');
 
   const id = crypto.randomUUID();
   try {
     await putDoc(emailPath(email), { uid: id }, { create: true });
   } catch (e) {
-    if (e instanceof Conflict) throw new HttpError(409, 'Email này đã có tài khoản. Hãy đăng nhập.');
+    if (e instanceof Conflict) throw new HttpError(409, 'This email already has an account. Sign in instead.');
     throw e;
   }
   const now = Date.now();

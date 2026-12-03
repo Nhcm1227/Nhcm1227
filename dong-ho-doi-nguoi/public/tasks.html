@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasks · Memento</title>
+<meta name="description" content="Things to finish before it is too late, with an alarm at every deadline.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memento">
+<meta property="og:title" content="Tasks · Memento">
+<meta property="og:description" content="Things to finish before it is too late, with an alarm at every deadline.">
+<meta property="og:image" content="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-tab="tasks">
+<div class="col">
+<header class="top"><h1>Tasks</h1><a class="brand" href="/">Memento</a></header>
+<main>
+  <form class="col" id="add" autocomplete="off" style="display:flex;flex-direction:column;gap:12px">
+    <div class="field"><label class="label" for="title">Before it is too late</label><input type="text" id="title" maxlength="140" placeholder="Call your mother" required></div>
+    <div class="field"><label class="label" for="due">Deadline (optional)</label><input type="datetime-local" id="due"></div>
+    <button class="btn red" type="submit" id="addBtn">Add</button>
+    <p class="dim small" id="limit">&nbsp;</p>
+  </form>
+  <section>
+    <p class="num small" id="stats">&nbsp;</p>
+    <div class="seg" role="group" aria-label="Filter">
+      <button type="button" id="fOpen" aria-pressed="true">Open</button>
+      <button type="button" id="fDone" aria-pressed="false">Done</button>
+    </div>
+    <div class="rows" id="list"></div>
+  </section>
+  <section id="notifyBox" hidden>
+    <button class="btn" type="button" id="notify">Allow notifications</button>
+    <p class="dim small">Alarms also show on screen while Memento is open.</p>
+  </section>
+  <div data-ad hidden></div>
+</main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<script src="/assets/core.js"></script>
+<script>
+M.boot().then(function (S) {
+  var $ = M.$, showDone = false, LIMIT = 3;
+  function openTasks() { return S.tasks.filter(function (t) { return !t.done; }); }
+  function render() {
+    var now = Date.now(), pro = M.isPro();
+    var list = S.tasks.filter(function (t) { return !!t.done === showDone; });
+    list.sort(showDone ? function (a, b) { return (b.doneAt || 0) - (a.doneAt || 0); } : function (a, b) { return (a.due || 9e15) - (b.due || 9e15); });
+    $("list").innerHTML = list.length ? list.map(function (t) {
+      var over = !t.done && t.due && t.due < now, d = t.due ? new Date(t.due) : null;
+      var sub = t.done ? "Done " + (t.doneAt ? M.date(new Date(t.doneAt)) : "") : !d ? "No deadline" : over ? "OVERDUE " + M.dur(now - t.due) : "Due in " + M.dur(t.due - now) + " · " + M.time(d) + ", " + M.date(d);
+      return '<div class="row" data-id="' + M.esc(t.id) + '"><input type="checkbox" class="tick" aria-label="Done" ' + (t.done ? "checked" : "") + ' style="width:20px;height:20px;accent-color:#b3140d">' +
+        '<span class="grow"><span class="k" style="' + (t.done ? "text-decoration:line-through;color:var(--dim)" : "") + '">' + M.esc(t.t) + '</span><span class="v' + (over ? " red" : "") + '">' + sub + "</span></span>" +
+        '<button class="linkbtn del" type="button" aria-label="Delete" style="text-decoration:none;font-size:16px">×</button></div>';
+    }).join("") : '<p class="empty">' + (showDone ? "Nothing finished yet." : "Nothing left. Either you did it all, or you have not dared to write it down.") + "</p>";
+    var sod = new Date(); sod.setHours(0, 0, 0, 0);
+    var doneToday = S.tasks.filter(function (t) { return t.done && t.doneAt >= sod.getTime(); }).length;
+    var overdue = openTasks().filter(function (t) { return t.due && t.due < now; }).length;
+    $("stats").innerHTML = "Done today " + doneToday + " · " + (overdue ? '<span class="red">Overdue ' + overdue + "</span>" : "Overdue 0");
+    var n = openTasks().length;
+    $("limit").innerHTML = pro ? "Unlimited tasks. Alarms on." : 'Free plan: ' + n + "/" + LIMIT + ' open tasks, no alarms. <a href="/premium">Premium</a>';
+    $("addBtn").disabled = !pro && n >= LIMIT;
+    $("notifyBox").hidden = !pro || S.native || !("Notification" in window) || Notification.permission !== "default";
+    M.scheduleNative();
+  }
+  $("add").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("title").value.trim(); if (!title) return;
+    if (!M.isPro() && openTasks().length >= LIMIT) { location.href = "/premium"; return; }
+    var due = 0, v = $("due").value;
+    if (v) { var p = v.split(/[-T:]/).map(Number); due = new Date(p[0], p[1] - 1, p[2], p[3], p[4]).getTime(); }
+    S.tasks.push({ id: "t" + Date.now().toString(36), t: title, due: due, done: false, created: Date.now() });
+    $("title").value = ""; $("due").value = ""; showDone = false; setFilter(); M.save(); render();
+  });
+  $("list").addEventListener("click", function (e) {
+    var row = e.target.closest(".row"); if (!row) return;
+    var t = S.tasks.filter(function (x) { return x.id === row.getAttribute("data-id"); })[0]; if (!t) return;
+    if (e.target.classList.contains("tick")) { t.done = e.target.checked; t.doneAt = t.done ? Date.now() : 0; }
+    else if (e.target.classList.contains("del")) { S.tasks = S.tasks.filter(function (x) { return x !== t; }); }
+    else return;
+    M.save(); render();
+  });
+  function setFilter() { $("fOpen").setAttribute("aria-pressed", String(!showDone)); $("fDone").setAttribute("aria-pressed", String(showDone)); }
+  $("fOpen").addEventListener("click", function () { showDone = false; setFilter(); render(); });
+  $("fDone").addEventListener("click", function () { showDone = true; setFilter(); render(); });
+  $("notify").addEventListener("click", function () { try { Notification.requestPermission().then(render); } catch (e) {} });
+  document.addEventListener("m:tasks", render);
+  render(); setInterval(render, 30000);
+});
+</script>
+</body>
+</html>

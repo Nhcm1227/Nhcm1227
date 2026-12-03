@@ -9,7 +9,7 @@ export default handle(async (req, res) => {
   const u = await requireUser(req);
   const code = Number(query(req).order);
   const doc = code ? await getDoc(orderPath(code)) : null;
-  if (!doc || doc.data.uid !== u.id) throw new HttpError(404, 'Không tìm thấy đơn hàng.');
+  if (!doc || doc.data.uid !== u.id) throw new HttpError(404, 'Order not found.');
   let order = doc.data;
   if (order.status === 'PENDING' && order.provider === 'payos' && providers().payos) {
     try {

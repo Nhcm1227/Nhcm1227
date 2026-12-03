@@ -43,7 +43,7 @@ export default handle(async (req, res) => {
         provider: o.provider, status: o.status, createdAt: o.createdAt, paidAt: o.paidAt || 0, ref: o.ref || '',
       })),
     config: {
-      storage: usingBlob() ? 'Vercel Blob (riêng tư)' : 'Tệp trên máy (chỉ để thử)',
+      storage: usingBlob() ? 'Vercel Blob (private)' : 'Local files (testing only)',
       payments: providers(),
       price: PRICE,
       payosWebhook: `${origin}/api/pay/payos-webhook`,

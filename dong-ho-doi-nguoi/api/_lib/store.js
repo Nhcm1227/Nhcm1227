@@ -87,7 +87,7 @@ export async function updateDoc(p, fn, { create = false } = {}) {
       await new Promise((r) => setTimeout(r, 30 + Math.random() * 120));
     }
   }
-  throw new Error('Quá nhiều yêu cầu ghi cùng lúc vào ' + p);
+  throw new Error('Too many concurrent writes to ' + p);
 }
 
 export async function listPaths(prefix) {

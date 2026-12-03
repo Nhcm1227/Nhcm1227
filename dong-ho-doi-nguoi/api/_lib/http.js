@@ -19,19 +19,19 @@ export function redirect(res, location) {
 }
 
 export function allow(req, ...methods) {
-  if (!methods.includes(req.method)) throw new HttpError(405, 'Phương thức không được hỗ trợ.');
+  if (!methods.includes(req.method)) throw new HttpError(405, 'Method not allowed.');
 }
 
 // Chặn gửi chéo trang: yêu cầu thay đổi dữ liệu phải là JSON và cùng nguồn.
 export function sameOrigin(req) {
   const ct = String(req.headers['content-type'] || '');
-  if (!ct.includes('application/json')) throw new HttpError(415, 'Yêu cầu phải gửi dạng JSON.');
+  if (!ct.includes('application/json')) throw new HttpError(415, 'Requests must be JSON.');
   const origin = req.headers.origin;
   if (origin) {
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     let oh = '';
     try { oh = new URL(origin).host; } catch { /* bỏ qua */ }
-    if (oh !== host) throw new HttpError(403, 'Yêu cầu đến từ trang khác.');
+    if (oh !== host) throw new HttpError(403, 'Cross-site request blocked.');
   }
 }
 
@@ -43,11 +43,11 @@ export async function readJson(req) {
   else {
     for await (const chunk of req) {
       raw += chunk;
-      if (raw.length > 512 * 1024) throw new HttpError(413, 'Dữ liệu gửi lên quá lớn.');
+      if (raw.length > 512 * 1024) throw new HttpError(413, 'Request body too large.');
     }
   }
   if (!raw) return {};
-  try { return JSON.parse(raw); } catch { throw new HttpError(400, 'Dữ liệu gửi lên không hợp lệ.'); }
+  try { return JSON.parse(raw); } catch { throw new HttpError(400, 'Invalid request body.'); }
 }
 
 export function query(req) {
@@ -73,7 +73,7 @@ export function handle(fn) {
     } catch (e) {
       if (e instanceof HttpError) return send(res, e.status, { error: e.message });
       console.error(e);
-      send(res, 500, { error: 'Máy chủ gặp lỗi. Thử lại sau ít phút.' });
+      send(res, 500, { error: 'Server error. Try again in a few minutes.' });
     }
   };
 }

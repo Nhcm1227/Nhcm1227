@@ -9,7 +9,7 @@ const MAX_AGE = 30 * 86400;
 function secret() {
   const s = process.env.SESSION_SECRET;
   if (s && s.length >= 32) return s;
-  if (process.env.VERCEL) throw new Error('SESSION_SECRET chưa được cấu hình');
+  if (process.env.VERCEL) throw new Error('SESSION_SECRET is not set');
   return 'dev-only-secret-dev-only-secret-0000';
 }
 
@@ -78,12 +78,12 @@ export async function currentUser(req) {
 }
 export async function requireUser(req) {
   const u = await currentUser(req);
-  if (!u) throw new HttpError(401, 'Bạn cần đăng nhập.');
+  if (!u) throw new HttpError(401, 'Sign in first.');
   return u;
 }
 export async function requireAdmin(req) {
   const u = await requireUser(req);
-  if (u.role !== 'admin') throw new HttpError(403, 'Chỉ quản trị viên mới làm được việc này.');
+  if (u.role !== 'admin') throw new HttpError(403, 'Admins only.');
   return u;
 }
 

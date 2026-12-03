@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rank · Memento</title>
+<meta name="description" content="Compare your expected lifespan, hours earned and tasks finished with everyone else.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memento">
+<meta property="og:title" content="Rank · Memento">
+<meta property="og:description" content="Compare your expected lifespan, hours earned and tasks finished with everyone else.">
+<meta property="og:image" content="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-tab="rank">
+<div class="col">
+<header class="top"><h1>Rank</h1><a class="brand" href="/">Memento</a></header>
+<main>
+  <section>
+    <span class="label">Your expected lifespan</span>
+    <div><span class="serif num" style="font-size:64px;line-height:1" id="life">0</span> <span class="dim">years</span></div>
+    <p id="vs">&nbsp;</p>
+    <p class="dim small" id="pos">&nbsp;</p>
+  </section>
+  <section>
+    <div class="seg" role="group" aria-label="Board">
+      <button type="button" data-b="life" aria-pressed="true">Longest life</button>
+      <button type="button" data-b="hours" aria-pressed="false">Hours this week</button>
+      <button type="button" data-b="done" aria-pressed="false">Tasks this week</button>
+    </div>
+    <ol class="board" id="board"><li class="empty">Loading…</li></ol>
+  </section>
+  <section>
+    <span class="label" id="joinLabel">Join the board</span>
+    <p class="dim small">Only your display name and the final numbers are shown. Never your health details.</p>
+    <form class="seg" id="join" style="flex-wrap:nowrap;gap:10px" novalidate>
+      <input type="text" id="nick" maxlength="24" placeholder="Display name" aria-label="Display name" autocomplete="nickname">
+      <button class="btn red" type="submit" id="joinBtn">Join</button>
+    </form>
+    <button class="linkbtn" type="button" id="leave" hidden>Leave the board</button>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+  <div data-ad hidden></div>
+</main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<script src="/assets/core.js"></script>
+<script>
+M.boot().then(function (S) {
+  var $ = M.$, key = "life", board = null;
+  var base = M.BASE[S.cfg.sex] || M.BASE.m, diff = S.result.total - base;
+  $("life").textContent = M.fmt(S.result.total, 1);
+  $("vs").innerHTML = '<span class="' + (diff >= 0 ? "" : "red") + '">' + (diff >= 0 ? "+" : "\u2212") + M.fmt(Math.abs(diff), 1) + " years</span> " + '<span class="dim">against the average (' + M.fmt(base, 1) + ").</span>";
+  function val(v) { return key === "life" ? M.fmt(v, 1) : key === "hours" ? M.hstr(v) : v + (v === 1 ? " task" : " tasks"); }
+  function render() {
+    document.querySelectorAll("[data-b]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-b") === key)); });
+    if (!board) return;
+    var rows = board[key] || [];
+    $("board").innerHTML = rows.length ? rows.map(function (r) {
+      return '<li class="' + (r.me ? "me" : "") + '"><span class="rk">' + r.rank + "</span><span>" + M.esc(r.nick) + (r.me ? " (you)" : "") + '</span><span class="vl">' + val(r.value) + "</span></li>";
+    }).join("") : '<li class="empty">Nobody here yet. Be the first.</li>';
+    var me = board[key + "Me"];
+    $("pos").textContent = board.joined && me ? "You are #" + me.rank + " of " + board.total + "." : board.total ? board.total + " people on the board." : "";
+    $("joinLabel").textContent = board.joined ? "You are on the board" : "Join the board";
+    $("joinBtn").textContent = board.joined ? "Rename" : "Join";
+    $("leave").hidden = !board.joined;
+    if (!$("nick").value) $("nick").value = board.nick || "";
+  }
+  function loadBoard() { M.api("board").then(function (x) { if (x.ok) { board = x.j; render(); } else $("board").innerHTML = '<li class="empty">Could not load the board. Check your connection.</li>'; }); }
+  document.querySelector("[data-b]").parentNode.addEventListener("click", function (e) { var k = e.target.getAttribute("data-b"); if (k) { key = k; render(); } });
+  $("join").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!S.srv.user) { location.href = "/account?next=/rank"; return; }
+    var nick = $("nick").value.trim();
+    if (nick.length < 2) { $("err").textContent = "Your display name needs at least 2 characters."; return; }
+    $("err").textContent = "";
+    M.pushSync().then(function () { return M.api("board", { method: "POST", body: { nick: nick, life: Math.round(S.result.total * 10) / 10 } }); })
+      .then(function (x) { if (!x.ok) { $("err").textContent = x.j.error || "Could not join."; return; } M.toast("You are on the board."); loadBoard(); });
+  });
+  $("leave").addEventListener("click", function () { M.api("board", { method: "POST", body: { leave: true } }).then(function () { M.toast("You left the board."); loadBoard(); }); });
+  render(); loadBoard();
+});
+</script>
+</body>
+</html>

@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Quản Trị Đồng Hồ</title>
+<title>Memento Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700;900&family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* Bảng điều khiển: tóm tắt trước, chi tiết sau. Cùng bảng màu với trang chính nhưng không hiệu ứng. */
+/* Admin: summary first, detail after. Same palette as the app, no effects. */
 :root {
   color-scheme: dark;
   --void: #0F0D0C; --ash: #1A1716; --panel: #151210; --bone: #E8E1D3; --bone-dim: #ABA396;
   --rust: #3A322E; --blood: #A8120C; --blood-hi: #D21A12; --moss: #8FA88A; --amber: #D9A441;
-  --f-goth: "Grenze Gotisch", Georgia, serif;
+  --f-goth: "IM Fell English", Georgia, serif;
   --f-body: "Spectral", Georgia, serif;
   --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 }
@@ -79,31 +79,31 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>Quản trị <span>đồng hồ</span></h1>
+    <h1>Memento <span>admin</span></h1>
     <div class="row">
       <span class="hint" id="whoami"></span>
-      <button id="refresh" type="button" hidden>Tải lại</button>
-      <a href="/">Về trang chính</a>
+      <button id="refresh" type="button" hidden>Reload</button>
+      <a href="/">Back to app</a>
     </div>
   </header>
 
   <section id="loginGate" class="card gate" hidden>
-    <h2>Đăng nhập tài khoản quản trị</h2>
+    <h2>Sign in as admin</h2>
     <form id="loginForm" class="gate" novalidate>
       <input id="lgEmail" type="email" placeholder="Email" autocomplete="email" aria-label="Email">
-      <input id="lgPass" type="password" placeholder="Mật khẩu" autocomplete="current-password" aria-label="Mật khẩu">
-      <button class="primary" type="submit">Đăng nhập</button>
+      <input id="lgPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+      <button class="primary" type="submit">Sign in</button>
       <p class="msg bad" id="lgMsg" role="alert"></p>
     </form>
-    <p class="hint">Chưa có tài khoản? Tạo ở <a href="/">trang chính</a> rồi quay lại đây.</p>
+    <p class="hint">No account yet? Create one in <a href="/account">the app</a>, then come back.</p>
   </section>
 
   <section id="claimGate" class="card gate" hidden>
-    <h2>Nhận quyền quản trị</h2>
-    <p>Tài khoản này chưa phải quản trị viên. Nhập mã quản trị (chỉ dùng được một lần) để nhận quyền.</p>
+    <h2>Claim admin rights</h2>
+    <p>This account is not an admin yet. Enter the one-time admin code.</p>
     <form id="claimForm" class="gate" novalidate>
-      <input id="claimCode" type="text" placeholder="Mã quản trị" autocomplete="off" aria-label="Mã quản trị">
-      <button class="primary" type="submit">Nhận quyền</button>
+      <input id="claimCode" type="text" placeholder="Admin code" autocomplete="off" aria-label="Admin code">
+      <button class="primary" type="submit">Claim</button>
       <p class="msg bad" id="claimMsg" role="alert"></p>
     </form>
   </section>
@@ -111,49 +111,49 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
   <div id="dash" hidden>
     <div class="wrap">
       <section>
-        <h2>Tổng quan</h2>
+        <h2>Overview</h2>
         <div class="stats" id="stats"></div>
       </section>
 
       <section class="cfg">
         <div class="card">
-          <h2>Cổng thanh toán</h2>
+          <h2>Payments</h2>
           <dl id="cfgPay"></dl>
         </div>
         <div class="card">
-          <h2>Địa chỉ cần dán vào trang của cổng thanh toán</h2>
+          <h2>URLs to paste into the payment providers</h2>
           <dl id="cfgUrls"></dl>
         </div>
       </section>
 
       <section>
         <div class="row" style="justify-content:space-between;margin-bottom:12px">
-          <h2 style="margin:0">Người dùng</h2>
+          <h2 style="margin:0">Users</h2>
           <div class="row">
-            <input id="search" type="search" placeholder="Tìm theo email hoặc tên" aria-label="Tìm người dùng">
-            <select id="filter" aria-label="Lọc theo gói">
-              <option value="">Mọi gói</option>
-              <option value="trial">Đang dùng thử</option>
-              <option value="paid">Đang trả phí</option>
-              <option value="free">Miễn phí</option>
-              <option value="banned">Bị khóa</option>
+            <input id="search" type="search" placeholder="Search email or name" aria-label="Search users">
+            <select id="filter" aria-label="Filter by plan">
+              <option value="">All plans</option>
+              <option value="trial">On trial</option>
+              <option value="paid">Paying</option>
+              <option value="free">Free</option>
+              <option value="banned">Banned</option>
             </select>
           </div>
         </div>
         <p class="msg" id="actMsg" role="status"></p>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>Email</th><th>Gói</th><th>Hết hạn</th><th>Đăng ký</th><th>Lần cuối vào</th><th>Thao tác</th></tr></thead>
+            <thead><tr><th>Email</th><th>Plan</th><th>Until</th><th>Joined</th><th>Last seen</th><th>Action</th></tr></thead>
             <tbody id="users"></tbody>
           </table>
         </div>
       </section>
 
       <section>
-        <h2>Đơn thanh toán</h2>
+        <h2>Orders</h2>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>Mã đơn</th><th>Email</th><th>Gói</th><th style="text-align:right">Số tiền</th><th>Cách trả</th><th>Trạng thái</th><th>Tạo lúc</th><th>Trả lúc</th></tr></thead>
+            <thead><tr><th>Order</th><th>Email</th><th>Period</th><th style="text-align:right">Amount</th><th>Method</th><th>Status</th><th>Created</th><th>Paid</th></tr></thead>
             <tbody id="orders"></tbody>
           </table>
         </div>
@@ -167,12 +167,12 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var money = function (n) { return Number(n || 0).toLocaleString("vi-VN") + "đ"; };
+  var money = function (n) { return Number(n || 0).toLocaleString("en-US") + " VND"; };
   var pad = function (n) { return String(n).padStart(2, "0"); };
   function dt(ms) { if (!ms) return "—"; var d = new Date(ms); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
-  var PLAN = { trial: "Dùng thử", paid: "Trả phí", free: "Miễn phí" };
-  var STATUS = { PAID: "Đã trả", PENDING: "Chờ trả", FAILED: "Lỗi tạo link", FAILED_PAYMENT: "Thanh toán lỗi", CANCELLED: "Đã hủy", EXPIRED: "Hết hạn" };
-  var METHOD = { qr: "Mã QR", card: "Thẻ Visa/Master" };
+  var PLAN = { trial: "Trial", paid: "Paid", free: "Free" };
+  var STATUS = { PAID: "Paid", PENDING: "Pending", FAILED: "Link failed", FAILED_PAYMENT: "Payment failed", CANCELLED: "Cancelled", EXPIRED: "Expired" };
+  var METHOD = { qr: "QR", card: "Card" };
   var data = null;
 
   function api(path, opts) {
@@ -196,7 +196,7 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
 
   function load() {
     api("/api/admin/overview").then(function (x) {
-      if (!x.ok) { $("actMsg").className = "msg bad"; $("actMsg").textContent = x.j.error || "Không tải được dữ liệu."; return; }
+      if (!x.ok) { $("actMsg").className = "msg bad"; $("actMsg").textContent = x.j.error || "Could not load data."; return; }
       data = x.j; render();
     });
   }
@@ -204,20 +204,20 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
   function render() {
     var s = data.stats;
     var tiles = [
-      [s.users, "người dùng"], [s.newToday, "đăng ký 24 giờ qua"], [s.trial, "đang dùng thử"],
-      [s.paid, "đang trả phí"], [s.free, "hết dùng thử, chưa trả"], [s.banned, "bị khóa"],
-      [money(s.revenueMonth), "doanh thu tháng này", 1], [money(s.revenue), "doanh thu tất cả (" + s.ordersPaid + " đơn)", 1]
+      [s.users, "users"], [s.newToday, "joined in 24h"], [s.trial, "on trial"],
+      [s.paid, "paying"], [s.free, "trial ended, not paying"], [s.banned, "banned"],
+      [money(s.revenueMonth), "revenue this month", 1], [money(s.revenue), "revenue, all time (" + s.ordersPaid + " orders)", 1]
     ];
     $("stats").innerHTML = tiles.map(function (t) { return '<div class="stat' + (t[2] ? " money" : "") + '"><span class="n">' + esc(t[0]) + '</span><span class="l">' + t[1] + "</span></div>"; }).join("");
 
     var c = data.config, p = c.payments;
-    var pill = function (on) { return on ? '<span class="pill ok">Đã bật</span>' : '<span class="pill off">Chưa bật</span>'; };
+    var pill = function (on) { return on ? '<span class="pill ok">On</span>' : '<span class="pill off">Off</span>'; };
     $("cfgPay").innerHTML =
-      "<dt>Mã QR qua payOS</dt><dd>" + pill(p.payos) + "</dd>" +
-      "<dt>Thẻ Visa/Master qua VNPAY</dt><dd>" + pill(p.vnpay) + (p.vnpay ? "" : " <span class=\"hint\">VNPAY cũng nhận QR nếu chưa có payOS</span>") + "</dd>" +
-      "<dt>Giá mỗi tháng</dt><dd>" + money(c.price) + "</dd>" +
-      "<dt>Lưu dữ liệu</dt><dd>" + esc(c.storage) + "</dd>";
-    var urlRow = function (label, url) { return "<dt>" + label + "</dt><dd>" + esc(url) + '<button type="button" class="copy" data-copy="' + esc(url) + '">Chép</button></dd>'; };
+      "<dt>QR via payOS</dt><dd>" + pill(p.payos) + "</dd>" +
+      "<dt>Cards via VNPAY</dt><dd>" + pill(p.vnpay) + (p.vnpay ? "" : " <span class=\"hint\">VNPAY also takes QR when payOS is off</span>") + "</dd>" +
+      "<dt>Price per month</dt><dd>" + money(c.price) + "</dd>" +
+      "<dt>Storage</dt><dd>" + esc(c.storage) + "</dd>";
+    var urlRow = function (label, url) { return "<dt>" + label + "</dt><dd>" + esc(url) + '<button type="button" class="copy" data-copy="' + esc(url) + '">Copy</button></dd>'; };
     $("cfgUrls").innerHTML = urlRow("payOS: Webhook URL", c.payosWebhook) + urlRow("VNPAY: IPN URL", c.vnpayIpn) + urlRow("VNPAY: Return URL", c.vnpayReturn);
     renderUsers(); renderOrders();
   }
@@ -230,25 +230,25 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
       if (f) return u.plan.kind === f && !u.banned;
       return true;
     });
-    if (!rows.length) { $("users").innerHTML = '<tr><td colspan="6" class="hint">Không có người dùng nào khớp.</td></tr>'; return; }
+    if (!rows.length) { $("users").innerHTML = '<tr><td colspan="6" class="hint">No matching users.</td></tr>'; return; }
     $("users").innerHTML = rows.map(function (u) {
       var badges = '<span class="pill ' + u.plan.kind + '">' + PLAN[u.plan.kind] + "</span>" +
-        (u.banned ? ' <span class="pill banned">Bị khóa</span>' : "") + (u.role === "admin" ? ' <span class="pill admin">Quản trị</span>' : "");
+        (u.banned ? ' <span class="pill banned">Banned</span>' : "") + (u.role === "admin" ? ' <span class="pill admin">Admin</span>' : "");
       return "<tr><td>" + esc(u.email) + (u.name ? '<br><span class="hint">' + esc(u.name) + "</span>" : "") + "</td><td>" + badges +
         '</td><td class="mono">' + dt(u.plan.until) + '</td><td class="mono">' + dt(u.createdAt) + '</td><td class="mono">' + dt(u.lastLoginAt) +
         '</td><td><div class="act" data-uid="' + esc(u.id) + '">' +
-        '<select aria-label="Thao tác"><option value="grant">Cấp thêm tháng</option><option value="trial">Thêm ngày dùng thử</option><option value="revoke">Hủy gói trả phí</option>' +
-        '<option value="reset">Đặt lại mật khẩu</option><option value="logout">Đăng xuất mọi máy</option>' +
-        (u.banned ? '<option value="unban">Mở khóa</option>' : '<option value="ban">Khóa tài khoản</option>') +
-        (u.role === "admin" ? '<option value="unadmin">Bỏ quyền quản trị</option>' : '<option value="admin">Cho làm quản trị</option>') +
-        '</select><input type="number" min="1" max="60" value="1" aria-label="Số lượng"><button type="button">Làm</button></div></td></tr>';
+        '<select aria-label="Action"><option value="grant">Grant months</option><option value="trial">Add trial days</option><option value="revoke">Revoke Premium</option>' +
+        '<option value="reset">Reset password</option><option value="logout">Sign out everywhere</option>' +
+        (u.banned ? '<option value="unban">Unban</option>' : '<option value="ban">Ban</option>') +
+        (u.role === "admin" ? '<option value="unadmin">Remove admin</option>' : '<option value="admin">Make admin</option>') +
+        '</select><input type="number" min="1" max="60" value="1" aria-label="Amount"><button type="button">Apply</button></div></td></tr>';
     }).join("");
   }
 
   function renderOrders() {
-    if (!data.orders.length) { $("orders").innerHTML = '<tr><td colspan="8" class="hint">Chưa có đơn nào.</td></tr>'; return; }
+    if (!data.orders.length) { $("orders").innerHTML = '<tr><td colspan="8" class="hint">No orders yet.</td></tr>'; return; }
     $("orders").innerHTML = data.orders.map(function (o) {
-      return '<tr><td class="mono">' + o.orderCode + "</td><td>" + esc(o.email) + "</td><td>" + o.months + ' tháng</td><td class="num">' + money(o.amount) +
+      return '<tr><td class="mono">' + o.orderCode + "</td><td>" + esc(o.email) + "</td><td>" + o.months + ' mo</td><td class="num">' + money(o.amount) +
         "</td><td>" + (METHOD[o.method] || o.method) + ' <span class="hint">' + esc(o.provider) + '</span></td><td><span class="pill ' + esc(o.status) + '">' + (STATUS[o.status] || esc(o.status)) +
         '</span></td><td class="mono">' + dt(o.createdAt) + '</td><td class="mono">' + dt(o.paidAt) + "</td></tr>";
     }).join("");
@@ -265,19 +265,19 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
     var email = (data.users.find(function (u) { return u.id === box.dataset.uid; }) || {}).email;
     var danger = { ban: 1, reset: 1, revoke: 1, unadmin: 1 };
     if (danger[action] && e.target.dataset.armed !== "1") {
-      e.target.dataset.armed = "1"; e.target.textContent = "Chắc chắn?";
-      setTimeout(function () { e.target.dataset.armed = ""; e.target.textContent = "Làm"; }, 4000);
+      e.target.dataset.armed = "1"; e.target.textContent = "Sure?";
+      setTimeout(function () { e.target.dataset.armed = ""; e.target.textContent = "Apply"; }, 4000);
       return;
     }
     e.target.disabled = true;
     api("/api/admin/action", { method: "POST", body: { uid: box.dataset.uid, action: action, value: value } }).then(function (x) {
-      e.target.disabled = false; e.target.dataset.armed = ""; e.target.textContent = "Làm";
+      e.target.disabled = false; e.target.dataset.armed = ""; e.target.textContent = "Apply";
       var m = $("actMsg");
-      if (!x.ok) { m.className = "msg bad"; m.textContent = x.j.error || "Không thành công."; return; }
+      if (!x.ok) { m.className = "msg bad"; m.textContent = x.j.error || "That did not work."; return; }
       m.className = "msg good";
       m.textContent = x.j.tempPassword
-        ? "Mật khẩu tạm của " + email + ": " + x.j.tempPassword + " (gửi riêng cho họ, họ nên đổi ngay)."
-        : "Đã cập nhật " + email + ".";
+        ? "Temporary password for " + email + ": " + x.j.tempPassword + " (send it privately)."
+        : "Updated " + email + ".";
       load();
     });
   });
@@ -286,21 +286,21 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
   $("refresh").addEventListener("click", load);
   document.addEventListener("click", function (e) {
     var v = e.target.dataset && e.target.dataset.copy; if (!v) return;
-    var done = function () { e.target.textContent = "Đã chép"; setTimeout(function () { e.target.textContent = "Chép"; }, 1500); };
+    var done = function () { e.target.textContent = "Copied"; setTimeout(function () { e.target.textContent = "Copy"; }, 1500); };
     try { navigator.clipboard.writeText(v).then(done, function () {}); } catch (err) {}
   });
 
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     api("/api/auth/login", { method: "POST", body: { email: $("lgEmail").value, password: $("lgPass").value } }).then(function (x) {
-      if (!x.ok) { $("lgMsg").textContent = x.j.error || "Không đăng nhập được."; return; }
+      if (!x.ok) { $("lgMsg").textContent = x.j.error || "Could not sign in."; return; }
       boot();
     });
   });
   $("claimForm").addEventListener("submit", function (e) {
     e.preventDefault();
     api("/api/admin/claim", { method: "POST", body: { code: $("claimCode").value } }).then(function (x) {
-      if (!x.ok) { $("claimMsg").textContent = x.j.error || "Không thành công."; return; }
+      if (!x.ok) { $("claimMsg").textContent = x.j.error || "That did not work."; return; }
       boot();
     });
   });

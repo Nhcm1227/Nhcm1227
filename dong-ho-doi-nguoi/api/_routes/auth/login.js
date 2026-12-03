@@ -2,7 +2,7 @@ import { handle, allow, sameOrigin, readJson, ok, HttpError } from '../../_lib/h
 import { getDoc, updateDoc } from '../../_lib/store.js';
 import { normEmail, emailPath, userPath, checkPassword, hashPassword, setSession, publicUser } from '../../_lib/auth.js';
 
-const BAD = 'Email hoặc mật khẩu không đúng.';
+const BAD = 'Wrong email or password.';
 
 export default handle(async (req, res) => {
   allow(req, 'POST');
@@ -15,9 +15,9 @@ export default handle(async (req, res) => {
   if (!doc) { hashPassword(password || 'x'); throw new HttpError(401, BAD); }
   const u = doc.data;
   const now = Date.now();
-  if (u.banned) throw new HttpError(403, 'Tài khoản này đã bị khóa. Liên hệ quản trị viên.');
+  if (u.banned) throw new HttpError(403, 'This account is suspended.');
   if ((u.lockUntil || 0) > now) {
-    throw new HttpError(429, `Sai mật khẩu quá nhiều lần. Thử lại sau ${Math.ceil((u.lockUntil - now) / 60000)} phút.`);
+    throw new HttpError(429, `Too many wrong passwords. Try again in ${Math.ceil((u.lockUntil - now) / 60000)} min.`);
   }
   if (!checkPassword(password, u.salt, u.hash)) {
     await updateDoc(userPath(u.id), (x) => {

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Health Profile · Memento</title>
+<meta name="description" content="Your habits and conditions. They decide the date on your certificate.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memento">
+<meta property="og:title" content="Health Profile · Memento">
+<meta property="og:description" content="Your habits and conditions. They decide the date on your certificate.">
+<meta property="og:image" content="/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body data-tab="you">
+<div class="col">
+<header class="top"><h1>Profile</h1><a class="brand" href="/">Memento</a></header>
+<main>
+  <section>
+    <p class="dim" id="sampleNote">Every change moves your date immediately.</p>
+    <div class="field"><label class="label" for="birth">Date of birth</label><input type="date" id="birth"></div>
+    <div class="field"><span class="label">Sex</span><div class="seg" data-key="sex"><button type="button" data-v="m">Male</button><button type="button" data-v="f">Female</button></div></div>
+  </section>
+  <section class="rows" id="steps"></section>
+  <section>
+    <div class="field"><span class="label">Smoking</span><div class="seg" data-key="smoke"><button type="button" data-v="never">Never</button><button type="button" data-v="quit">Quit</button><button type="button" data-v="yes">Smoker</button></div></div>
+    <div class="field"><span class="label">Alcohol per week</span><div class="seg" data-key="alcohol"><button type="button" data-v="0">Under 10</button><button type="button" data-v="1">10–20</button><button type="button" data-v="2">20–35</button><button type="button" data-v="3">Over 35</button></div><span class="dim small">One drink = one beer or one small glass of spirits.</span></div>
+  </section>
+  <section>
+    <span class="label">Conditions</span>
+    <div id="ills"></div>
+    <p class="note">A statistical estimate from large studies, not a diagnosis. If you are ill, the number that matters is the one your doctor gives you.</p>
+  </section>
+  <section>
+    <span class="label">Result</span>
+    <p><span class="serif" style="font-size:40px" id="total">0</span> <span class="dim">years · <a href="/certificate">certificate</a></span></p>
+    <details>
+      <summary class="label" style="cursor:pointer;padding:8px 0">How this is calculated</summary>
+      <div class="rows" id="ledger"></div>
+    </details>
+  </section>
+</main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<script src="/assets/core.js"></script>
+<script>
+M.boot().then(function (S) {
+  var $ = M.$, c = S.cfg;
+  var STEPS = [
+    ["height", "Height", "cm", 1, 100, 230], ["weight", "Weight", "kg", 1, 25, 250], ["exercise", "Exercise", "min/day", 5, 0, 300],
+    ["sitting", "Sitting", "h/day", .5, 0, 20], ["sleep", "Sleep", "h/night", .5, 2, 14], ["phone", "Screen time", "h/day", .5, 0, 20],
+    ["parentAge", "Your parents' age", "years", 1, 20, 110], ["visits", "Visits to your parents", "/year", 1, 0, 365]
+  ];
+  function show(v) { return String(Math.round(v * 10) / 10); }
+  $("steps").innerHTML = STEPS.map(function (s) {
+    return '<div class="row"><span class="grow"><span class="k">' + s[1] + '</span><span class="v" id="h-' + s[0] + '"></span></span><span class="step"><button type="button" data-k="' + s[0] + '" data-d="-1" aria-label="Less">−</button><output id="o-' + s[0] + '"></output><button type="button" data-k="' + s[0] + '" data-d="1" aria-label="More">+</button></span></div>';
+  }).join("");
+  $("ills").innerHTML = M.ILLS.map(function (i) {
+    return '<label class="check"><input type="checkbox" value="' + i.id + '"><span class="grow">' + i.name + '</span><span class="red small num">−' + i.y + "y</span></label>";
+  }).join("");
+  function render() {
+    $("birth").value = c.birth || "";
+    $("sampleNote").textContent = c.birth ? "Every change moves your date immediately." : "This is a sample person born on Jan 1, 2000. Enter your own date of birth.";
+    STEPS.forEach(function (s) { $("o-" + s[0]).textContent = show(Number(c[s[0]]) || 0) + " " + s[2]; });
+    var bmi = M.bmiOf(c); $("h-weight").textContent = bmi ? "BMI " + bmi.toFixed(1) : "";
+    document.querySelectorAll(".seg[data-key]").forEach(function (g) {
+      var k = g.getAttribute("data-key");
+      g.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(String(c[k]) === b.getAttribute("data-v"))); });
+    });
+    document.querySelectorAll("#ills input").forEach(function (x) { x.checked = (c.ills || []).indexOf(x.value) >= 0; });
+    $("total").textContent = M.fmt(S.result.total, 1);
+    $("ledger").innerHTML = S.result.rows.map(function (r) {
+      var y = r.base ? M.fmt(r.y, 1) : (r.y > .05 ? "+" : r.y < -.05 ? "\u2212" : "\u00b1") + M.fmt(Math.abs(r.y), 1);
+      return '<div class="row"><span class="grow"><span class="k">' + r.k + (r.v ? " · " + r.v : "") + '</span><span class="v">' + r.src + '</span></span><span class="num ' + (!r.base && r.y < -.05 ? "red" : "") + '">' + y + "</span></div>";
+    }).join("");
+  }
+  function changed() { M.save(); render(); }
+  $("birth").addEventListener("change", function () { c.birth = $("birth").value; changed(); });
+  $("steps").addEventListener("click", function (e) {
+    var k = e.target.getAttribute("data-k"); if (!k) return;
+    var s = STEPS.filter(function (x) { return x[0] === k; })[0];
+    c[k] = Math.max(s[4], Math.min(s[5], Math.round(((Number(c[k]) || 0) + s[3] * Number(e.target.getAttribute("data-d"))) * 10) / 10)); changed();
+  });
+  document.querySelectorAll(".seg[data-key]").forEach(function (g) {
+    g.addEventListener("click", function (e) { var v = e.target.getAttribute("data-v"); if (v === null) return; c[g.getAttribute("data-key")] = v; changed(); });
+  });
+  $("ills").addEventListener("change", function (e) {
+    c.ills = (c.ills || []).filter(function (x) { return x !== e.target.value; });
+    if (e.target.checked) c.ills.push(e.target.value);
+    changed();
+  });
+  render();
+});
+</script>
+</body>
+</html>

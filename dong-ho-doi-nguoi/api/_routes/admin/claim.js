@@ -12,11 +12,11 @@ export default handle(async (req, res) => {
   const given = String((await readJson(req)).code || '').trim();
   const a = crypto.createHash('sha256').update(given).digest();
   const b = crypto.createHash('sha256').update(expected).digest();
-  if (!expected || !crypto.timingSafeEqual(a, b)) throw new HttpError(403, 'Mã quản trị không đúng.');
+  if (!expected || !crypto.timingSafeEqual(a, b)) throw new HttpError(403, 'Wrong admin code.');
   try {
     await putDoc('meta/admin-claimed.json', { uid: u.id, at: Date.now() }, { create: true });
   } catch (e) {
-    if (e instanceof Conflict) throw new HttpError(409, 'Mã này đã được dùng. Nhờ quản trị viên hiện tại cấp quyền cho bạn.');
+    if (e instanceof Conflict) throw new HttpError(409, 'This code was already used. Ask an existing admin to promote you.');
     throw e;
   }
   const fresh = await updateDoc(userPath(u.id), (x) => { x.role = 'admin'; return x; });

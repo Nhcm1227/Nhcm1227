@@ -1,6 +1,6 @@
-// Giữ sẵn giao diện để app mở nhanh và vẫn mở được khi mất mạng. Không bao giờ lưu dữ liệu /api.
-const CACHE = 'dhdn-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png'];
+// Keeps the app shell cached so pages open fast and work offline. Never caches /api.
+const CACHE = 'memento-v2';
+const SHELL = ['/', '/tasks', '/hours', '/rank', '/account', '/assets/app.css', '/assets/core.js', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -13,12 +13,12 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.pathname.startsWith('/api/')) return;
   if (req.mode === 'navigate') {
-    // Có mạng thì lấy bản mới nhất, mất mạng thì dùng bản đã lưu.
+    // Network first; fall back to the cached copy of the same page.
     e.respondWith(fetch(req).then((res) => {
       const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put('/', copy));
+      caches.open(CACHE).then((c) => c.put(req, copy));
       return res;
-    }).catch(() => caches.match('/')));
+    }).catch(() => caches.match(req).then((hit) => hit || caches.match('/'))));
     return;
   }
   if (url.origin === location.origin || url.hostname.endsWith('fonts.gstatic.com') || url.hostname.endsWith('fonts.googleapis.com')) {
