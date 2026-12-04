@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "VN Invest Toolkit",
+  "short_name": "VN Toolkit",
+  "version": "1.0.0",
+  "description": "Quản lý danh mục, nhật ký lệnh, tính khối lượng theo rủi ro và backtest — gắn thẳng vào bảng giá chứng khoán.",
+  "action": { "default_title": "Mở VN Invest Toolkit" },
+  "background": { "service_worker": "extension/background.js" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://iboard.ssi.com.vn/*"],
+      "js": ["js/core.js", "extension/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

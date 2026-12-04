@@ -1,0 +1,9 @@
+{
+  "name": "vn-invest-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bộ công cụ quản lý danh mục, nhật ký giao dịch, tính khối lượng theo rủi ro và backtest cho nhà đầu tư chứng khoán Việt Nam",
+  "scripts": {
+    "test": "node --test tests/core.test.js"
+  }
+}

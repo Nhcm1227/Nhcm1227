@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b10">
+<title>VN Invest Toolkit</title>
+<meta name="description" content="Bộ công cụ quản lý danh mục, nhật ký giao dịch, tính khối lượng theo rủi ro và backtest cho nhà đầu tư chứng khoán Việt Nam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#tong-quan"><b>VN</b> Invest Toolkit</a>
+    <nav class="tabs" aria-label="Chức năng">
+      <a href="#tong-quan">Tổng quan</a>
+      <a href="#danh-muc">Danh mục</a>
+      <a href="#nhat-ky">Nhật ký lệnh</a>
+      <a href="#khoi-luong">Tính khối lượng</a>
+      <a href="#backtest">Backtest</a>
+      <a href="#cai-dat">Cài đặt</a>
+    </nav>
+  </div>
+  <div class="ticker" id="ticker" aria-label="Giá các mã đang theo dõi"></div>
+</header>
+
+<main>
+  <div id="demoBanner" class="banner" hidden>
+    <span>Đang hiển thị <b>dữ liệu mẫu</b> (giá lấy từ bảng giá đóng cửa 4/12/2026) để bạn xem công cụ hoạt động.</span>
+    <button class="btn sm pri" id="clearDemo" type="button">Xoá mẫu, bắt đầu dùng thật</button>
+  </div>
+
+  <!-- TỔNG QUAN -->
+  <section class="view" id="v-tong-quan">
+    <div class="head">
+      <div><h1 id="ovTitle">Tài sản ròng</h1><p id="ovSub"></p></div>
+      <div class="acts"><button class="btn" type="button" data-open="priceDlg">Cập nhật giá nhanh</button></div>
+    </div>
+    <div class="figs" id="ovFigs"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Đường vốn theo lãi/lỗ đã chốt</h3>
+        <p class="sub">Mỗi điểm là một lệnh bán; đường nét đứt là vốn đã nạp.</p>
+        <div class="chart" id="ovChart"></div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Phân bổ tài sản</h3>
+          <div class="rows" id="ovAlloc"></div>
+        </div>
+        <div class="card">
+          <h3>Cần chú ý</h3>
+          <ul class="warns" id="ovAlerts"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DANH MỤC -->
+  <section class="view" id="v-danh-muc">
+    <div class="head">
+      <div><h1>Danh mục đang nắm giữ</h1><p>Giá vốn bình quân đã gồm phí mua. Sửa giá thị trường, mức cắt lỗ và chốt lời trực tiếp trong bảng — dữ liệu tự lưu.</p></div>
+      <div class="acts"><button class="btn" type="button" data-open="priceDlg">Cập nhật giá nhanh</button></div>
+    </div>
+    <div class="figs" id="pfFigs"></div>
+    <div class="card">
+      <div class="scroll"><table class="stack" id="pfTable"></table></div>
+      <p class="note" id="pfNote"></p>
+    </div>
+    <div class="card">
+      <h3>Danh sách theo dõi &amp; cảnh báo giá</h3>
+      <p class="sub">Mã chưa mua nhưng đang chờ điểm vào. Cảnh báo hiện ở Tổng quan khi giá chạm mức bạn đặt.</p>
+      <form class="f" id="wlForm" autocomplete="off">
+        <label>Mã<input id="wlSym" required maxlength="8" placeholder="VD: MCH"></label>
+        <label>Sàn<select id="wlEx"><option>HOSE</option><option>HNX</option><option>UPCOM</option></select></label>
+        <label>Giá hiện tại<input id="wlPx" type="number" step="any" min="0" inputmode="decimal"></label>
+        <label>Báo khi ≤<input id="wlBelow" type="number" step="any" min="0" inputmode="decimal"></label>
+        <label>Báo khi ≥<input id="wlAbove" type="number" step="any" min="0" inputmode="decimal"></label>
+        <label>Ghi chú<input id="wlNote" maxlength="120"></label>
+        <button class="btn pri" type="submit">Thêm</button>
+      </form>
+      <div class="scroll" style="margin-top:12px"><table class="stack" id="wlTable"></table></div>
+    </div>
+  </section>
+
+  <!-- NHẬT KÝ -->
+  <section class="view" id="v-nhat-ky">
+    <div class="head">
+      <div><h1>Nhật ký lệnh</h1><p>Ghi mọi lệnh kèm lý do (nhãn chiến lược). Sau 20–30 lệnh, thống kê sẽ cho bạn biết kiểu giao dịch nào thật sự kiếm ra tiền.</p></div>
+    </div>
+    <div class="card">
+      <form class="f" id="trForm" autocomplete="off">
+        <div style="grid-column:1/-1" class="acts">
+          <div class="seg" id="trType" role="group" aria-label="Loại giao dịch">
+            <button type="button" data-v="BUY" aria-pressed="true">Mua</button>
+            <button type="button" data-v="SELL" aria-pressed="false">Bán</button>
+            <button type="button" data-v="DIVIDEND" aria-pressed="false">Cổ tức tiền</button>
+            <button type="button" data-v="DEPOSIT" aria-pressed="false">Nạp tiền</button>
+            <button type="button" data-v="WITHDRAW" aria-pressed="false">Rút tiền</button>
+          </div>
+          <span class="note" id="trEditing" hidden>Đang sửa lệnh — <button class="btn x" type="button" id="trCancel">Huỷ sửa</button></span>
+        </div>
+        <label>Ngày<input id="trDate" type="date" required></label>
+        <label data-k="sym">Mã CK<input id="trSym" maxlength="8" placeholder="VD: FPT"></label>
+        <label data-k="ex">Sàn<select id="trEx"><option>HOSE</option><option>HNX</option><option>UPCOM</option></select></label>
+        <label data-k="qty">Khối lượng<input id="trQty" type="number" min="1" step="1" inputmode="numeric"></label>
+        <label data-k="px">Giá khớp (nghìn đ)<input id="trPx" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label data-k="amt" hidden>Số tiền (đ)<input id="trAmt" type="number" min="0" step="any" inputmode="numeric"></label>
+        <label data-k="tag">Nhãn chiến lược<input id="trTag" list="tagList" maxlength="40" placeholder="VD: Phá đỉnh"></label>
+        <label style="grid-column:span 2">Lý do / ghi chú<input id="trNote" maxlength="300" placeholder="Vì sao vào lệnh? Cảm xúc lúc đó?"></label>
+        <button class="btn buy" type="submit" id="trSubmit">Ghi lệnh mua</button>
+        <datalist id="tagList"></datalist>
+      </form>
+      <p class="note" id="trPreview"></p>
+    </div>
+    <div class="figs" id="jnFigs"></div>
+    <div class="grid2e">
+      <div class="card"><h3>Hiệu quả theo nhãn chiến lược</h3><div class="scroll"><table id="jnTag"></table></div></div>
+      <div class="card"><h3>Hiệu quả theo mã</h3><div class="scroll"><table id="jnSym"></table></div></div>
+    </div>
+    <div class="card">
+      <div class="head" style="margin-bottom:8px">
+        <h3>Tất cả giao dịch</h3>
+        <div class="acts"><input id="trSearch" type="search" placeholder="Lọc theo mã, nhãn…" style="width:14em"><button class="btn sm" type="button" id="exportCsv">Xuất CSV</button></div>
+      </div>
+      <div class="scroll"><table class="stack" id="trTable"></table></div>
+    </div>
+  </section>
+
+  <!-- KHỐI LƯỢNG -->
+  <section class="view" id="v-khoi-luong">
+    <div class="head">
+      <div><h1>Mua bao nhiêu là vừa?</h1><p>Đặt trước số tiền tối đa bạn chấp nhận mất nếu sai. Công cụ tính khối lượng (tròn lô 100) đã gồm phí, thuế, kiểm tra bước giá và biên độ trần/sàn.</p></div>
+    </div>
+    <div class="grid2e">
+      <div class="card">
+        <form class="f" id="psForm" autocomplete="off">
+          <label>Tổng vốn (đ)<input id="psCap" type="number" min="0" step="any" inputmode="numeric"></label>
+          <label>Rủi ro mỗi lệnh (%)<input id="psRisk" type="number" min="0.1" max="10" step="0.1"></label>
+          <label>Tỷ trọng tối đa / mã (%)<input id="psMax" type="number" min="1" max="100" step="1"></label>
+          <label>Mã CK<input id="psSym" maxlength="8" placeholder="VD: FPT"></label>
+          <label>Sàn<select id="psEx"><option>HOSE</option><option>HNX</option><option>UPCOM</option></select></label>
+          <label>Giá tham chiếu (tuỳ chọn)<input id="psRef" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Giá mua dự kiến<input id="psEntry" type="number" min="0" step="any" inputmode="decimal" required></label>
+          <label>Giá cắt lỗ<input id="psStop" type="number" min="0" step="any" inputmode="decimal" required></label>
+          <label>Giá mục tiêu<input id="psTarget" type="number" min="0" step="any" inputmode="decimal"></label>
+        </form>
+        <p class="note" id="psLimits"></p>
+      </div>
+      <div class="card" id="psOut"></div>
+    </div>
+  </section>
+
+  <!-- BACKTEST -->
+  <section class="view" id="v-backtest">
+    <div class="head">
+      <div><h1 id="btTitle">Kiểm tra chiến lược trên dữ liệu quá khứ</h1><p id="btSub">Tín hiệu tính ở giá đóng cửa, khớp ở giá mở cửa phiên sau; đã trừ phí, thuế và chờ cổ phiếu về T+2.</p></div>
+    </div>
+    <div class="card">
+      <form class="f" id="btForm" autocomplete="off">
+        <label>Dữ liệu giá<select id="btSrc"><option value="demo">Dữ liệu giả lập (thử)</option><option value="file">File CSV của tôi</option></select></label>
+        <label id="btFileL" hidden>File CSV<input id="btFile" type="file" accept=".csv,.txt,text/csv"></label>
+        <label>Mã / tên<input id="btSym" maxlength="12" value="DEMO"></label>
+        <label>Sàn<select id="btEx"><option>HOSE</option><option>HNX</option><option>UPCOM</option></select></label>
+        <label>Chiến lược<select id="btStrat"></select></label>
+        <span id="btParams" style="display:contents"></span>
+        <label>Vốn (đ)<input id="btCap" type="number" min="1000000" step="any" value="100000000"></label>
+        <label>% vốn mỗi lệnh<input id="btPos" type="number" min="1" max="100" step="1" value="100"></label>
+        <label>Cắt lỗ % (0 = tắt)<input id="btSL" type="number" min="0" max="50" step="0.5" value="7"></label>
+        <label>Chốt lời % (0 = tắt)<input id="btTP" type="number" min="0" max="200" step="0.5" value="0"></label>
+        <label>Phiên chờ về (T+)<input id="btHold" type="number" min="0" max="5" step="1" value="2"></label>
+      </form>
+      <details style="margin-top:10px"><summary class="note">Dán dữ liệu CSV trực tiếp / định dạng file</summary>
+        <p class="note">Cần các cột: Ngày, Mở cửa, Cao nhất, Thấp nhất, Đóng cửa, Khối lượng (tiêu đề tiếng Việt hoặc Anh, phân cách bằng dấu phẩy, chấm phẩy hoặc tab). Giá theo đồng hoặc nghìn đồng đều được. Tải lịch sử giá miễn phí từ trang của công ty chứng khoán hoặc trang dữ liệu bạn dùng, nên dùng giá đã điều chỉnh.</p>
+        <textarea id="btPaste" placeholder="Date,Open,High,Low,Close,Volume&#10;2026-12-03,45.5,46,45,45.6,10000000"></textarea>
+        <button class="btn sm" type="button" id="btPasteGo" style="margin-top:6px">Dùng dữ liệu đã dán</button>
+      </details>
+      <p class="note" id="btInfo"></p>
+    </div>
+    <div class="figs" id="btFigs"></div>
+    <div class="grid2e">
+      <div class="card"><h3>Giá trị tài khoản: chiến lược và mua &amp; giữ</h3><div class="chart" id="btEq"></div></div>
+      <div class="card"><h3 id="btPxTitle">Giá và điểm mua/bán</h3><div class="chart" id="btPx"></div></div>
+    </div>
+    <div class="card">
+      <div class="head" style="margin-bottom:8px"><h3>Quét tham số</h3><button class="btn sm" type="button" id="btScan">Chạy quét</button></div>
+      <p class="sub">Thử nhiều bộ tham số quanh giá trị hiện tại. Cẩn thận: bộ tốt nhất trong quá khứ thường kém hơn ở tương lai (quá khớp). Chọn vùng tham số ổn định, không chọn một đỉnh lẻ.</p>
+      <div class="scroll"><table id="btScanT"></table></div>
+    </div>
+    <div class="card"><h3>Danh sách lệnh</h3><div class="scroll"><table class="stack" id="btTrades"></table></div></div>
+  </section>
+
+  <!-- CÀI ĐẶT -->
+  <section class="view" id="v-cai-dat">
+    <div class="head"><div><h1>Cài đặt &amp; dữ liệu</h1><p>Mọi dữ liệu nằm trong trình duyệt của bạn, không gửi lên máy chủ nào. Hãy sao lưu định kỳ.</p></div></div>
+    <div class="grid2e">
+      <div class="card">
+        <h3>Phí giao dịch &amp; quy tắc vốn</h3>
+        <p class="sub">Phí mặc định 0,15% là mức phổ biến; nhiều công ty chứng khoán thu thấp hơn — sửa theo biểu phí của bạn.</p>
+        <form class="f" id="stForm" autocomplete="off">
+          <label>Vốn ban đầu (đ)<input id="stCap" type="number" min="0" step="any"></label>
+          <label>Phí mua (%)<input id="stBuy" type="number" min="0" max="2" step="any"></label>
+          <label>Phí bán (%)<input id="stSell" type="number" min="0" max="2" step="any"></label>
+          <label>Thuế bán (%)<input id="stTax" type="number" min="0" max="2" step="any"></label>
+          <label>Rủi ro mặc định (%)<input id="stRisk" type="number" min="0.1" max="10" step="0.1"></label>
+          <label>Tỷ trọng tối đa (%)<input id="stMax" type="number" min="1" max="100" step="1"></label>
+          <label>Ngày thanh toán (T+)<input id="stT" type="number" min="0" max="5" step="1"></label>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Sao lưu &amp; khôi phục</h3>
+        <div class="acts">
+          <button class="btn pri" type="button" id="bkDown">Tải file sao lưu</button>
+          <button class="btn" type="button" id="bkCopy">Sao chép dữ liệu</button>
+          <button class="btn" type="button" data-open="importDlg">Khôi phục…</button>
+        </div>
+        <h3 style="margin-top:22px">Bắt đầu lại</h3>
+        <div class="acts" style="margin-top:8px">
+          <button class="btn" type="button" id="loadDemo">Nạp dữ liệu mẫu</button>
+          <button class="btn sell" type="button" id="wipe">Xoá toàn bộ dữ liệu</button>
+        </div>
+        <p class="note" id="verNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <p class="legal">VN Invest Toolkit là công cụ ghi chép và tính toán, <b>không phải tư vấn đầu tư</b> và không đưa ra khuyến nghị mua/bán. Kết quả backtest dựa trên dữ liệu quá khứ, không đảm bảo lợi nhuận tương lai. Mọi quyết định đầu tư và rủi ro thuộc về người sử dụng. Quy tắc bước giá, biên độ, phí và thuế có thể thay đổi — hãy đối chiếu với quy định hiện hành và biểu phí của công ty chứng khoán.</p>
+</main>
+
+<dialog id="priceDlg">
+  <form method="dialog" id="priceForm">
+    <h2>Cập nhật giá nhanh</h2>
+    <p class="note">Dán theo dạng <code>FPT 46.8, HPG 20</code> hoặc mỗi mã một dòng (có thể copy hàng từ bảng giá — lấy số đầu tiên sau mã, hãy kiểm tra lại). Giá tính bằng nghìn đồng.</p>
+    <textarea id="priceText"></textarea>
+    <p class="note" id="pricePreview"></p>
+    <div class="acts"><button class="btn pri" value="ok" id="priceOk">Cập nhật</button><button class="btn" value="cancel" formnovalidate>Đóng</button></div>
+  </form>
+</dialog>
+
+<dialog id="importDlg">
+  <form method="dialog" id="importForm">
+    <h2>Khôi phục từ bản sao lưu</h2>
+    <p class="note">Chọn file .json đã tải, hoặc dán nội dung đã sao chép. Dữ liệu hiện tại sẽ bị thay thế.</p>
+    <label>File sao lưu<input type="file" id="importFile" accept=".json,application/json"></label>
+    <label>Hoặc dán nội dung<textarea id="importText"></textarea></label>
+    <p class="note" id="importErr"></p>
+    <div class="acts"><button class="btn pri" value="ok" id="importOk">Khôi phục</button><button class="btn" value="cancel" formnovalidate>Đóng</button></div>
+  </form>
+</dialog>
+
+<dialog id="confirmDlg">
+  <form method="dialog">
+    <h2 id="confirmTitle">Xác nhận</h2>
+    <p id="confirmMsg"></p>
+    <div class="acts"><button class="btn sell" value="yes">Đồng ý</button><button class="btn" value="no">Huỷ</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
