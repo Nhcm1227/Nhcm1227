@@ -1,4 +1,4 @@
-/* Memento core: storage, sync with the server, the lifespan model, formatting, navigation, ads and alarms.
+/* Ashclock core: storage, sync with the server, the lifespan model, formatting, navigation, ads and alarms.
    Every page loads this file, then calls M.boot().then(render). */
 (function () {
   "use strict";
@@ -205,31 +205,48 @@
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 4500);
   }
 
-  // ---------- ads: shown to everyone without Premium ----------
+  // ---------- privacy choices + ads ----------
+  // Google ads load only after an explicit "Allow". A Global Privacy Control signal counts as "No".
+  function adChoice() {
+    var v = load("a-consent", null);
+    if (v === "yes" || v === "no") return v;
+    if (navigator.globalPrivacyControl === true) return "no";
+    return null;
+  }
+  function setAdChoice(v) { store("a-consent", v); var b = $("m-consent"); if (b) b.remove(); ads(); }
+  function consentBanner() {
+    if ($("m-consent")) return;
+    var b = document.createElement("div");
+    b.id = "m-consent"; b.className = "consent"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Privacy choices");
+    b.innerHTML = '<p>Ads keep Ashclock free. May Google use cookies to show and measure ads? <a href="/privacy#ads">Details</a></p>' +
+      '<div class="seg"><button type="button" class="btn red" data-c="yes">Allow</button><button type="button" class="btn" data-c="no">No thanks</button></div>';
+    b.addEventListener("click", function (e) { var c = e.target.getAttribute("data-c"); if (c) setAdChoice(c); });
+    document.body.appendChild(b);
+  }
   var adsLoaded = false;
   function ads() {
     var slots = document.querySelectorAll("[data-ad]");
-    if (!slots.length) return;
     slots.forEach(function (el) { el.hidden = true; el.innerHTML = ""; });
     if (isPro() || S.native) return;
-    var a = S.srv.ads;
+    var a = S.srv.ads, choice = adChoice();
+    if (a && a.client && choice === null) consentBanner();
     slots.forEach(function (el) {
       el.hidden = false;
-      if (a && a.client) {
+      if (a && a.client && choice === "yes") {
         el.className = "ad";
         el.innerHTML = '<span class="label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(a.client) + '"' +
           (a.slot ? ' data-ad-slot="' + esc(a.slot) + '"' : "") + ' data-ad-format="auto" data-full-width-responsive="true"></ins>' +
           '<a class="linkbtn" href="/premium">Remove ads</a>';
         if (!adsLoaded) {
           adsLoaded = true;
-          var s = document.createElement("script");
-          s.async = true; s.crossOrigin = "anonymous";
-          s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(a.client);
-          document.head.appendChild(s);
+          var sc = document.createElement("script");
+          sc.async = true; sc.crossOrigin = "anonymous";
+          sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(a.client);
+          document.head.appendChild(sc);
         }
         try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
       } else {
-        el.outerHTML = '<a class="ad house row" href="/premium" data-ad><span class="grow"><span class="label">Memento Premium</span><span class="k">No ads. Unlimited tasks. Alarms at every deadline.</span></span></a>';
+        el.outerHTML = '<a class="ad house row" href="/premium" data-ad><span class="grow"><span class="label">Ashclock Premium</span><span class="k">No ads. Unlimited tasks. Alarms at every deadline.</span></span></a>';
       }
     });
   }
@@ -277,7 +294,7 @@
     DAY: DAY, YEAR: YEAR, BASE: BASE, ILLS: ILLS, WARES: WARES, DEFAULTS: DEFAULTS,
     S: S, $: $, boot: boot, save: save, pushSync: pushSync, api: api, plan: plan, isPro: isPro, compute: compute,
     birthOf: birthOf, bmiOf: bmiOf, fmt: fmt, pad: pad, hstr: hstr, dur: dur, date: date, weekday: weekday, time: time, esc: esc,
-    toast: toast, ads: ads, scheduleNative: scheduleNative,
+    toast: toast, ads: ads, scheduleNative: scheduleNative, adChoice: adChoice, setAdChoice: setAdChoice,
     clearLocal: function () { [K.cfg, K.tasks, K.bought, K.owner].forEach(drop); }
   };
 })();

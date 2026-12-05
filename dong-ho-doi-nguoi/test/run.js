@@ -10,12 +10,14 @@ const PORT = 3999, BASE = `http://localhost:${PORT}`;
 const env = {
   ...process.env, PORT: String(PORT),
   DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'dhdn-')),
-  SESSION_SECRET: 'test-secret-test-secret-test-secret-123',
+  SESSION_SECRET: 'test-secret-test-secret-test-secret-123', DATA_KEY: Buffer.alloc(32, 7).toString('base64'),
   ADMIN_CLAIM_CODE: 'MA-QUAN-TRI-THU',
   VNPAY_TMN_CODE: 'TESTTMN1', VNPAY_HASH_SECRET: 'VNPAYTESTSECRET',
   PAYOS_CLIENT_ID: 'x', PAYOS_API_KEY: 'x', PAYOS_CHECKSUM_KEY: 'payos-test-checksum',
 };
 delete env.BLOB_READ_WRITE_TOKEN;
+process.env.DATA_KEY = env.DATA_KEY;
+const { open: openDoc } = await import('../api/_lib/store.js');
 const srv = spawn(process.execPath, ['dev-server.js'], { env, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((r) => srv.stdout.once('data', r));
 
@@ -41,18 +43,18 @@ try {
   let r = await a('/api/me');
   assert.equal(r.json.user, null); step('khách chưa đăng nhập');
 
-  r = await a('/api/auth/register', { method: 'POST', body: { email: 'Minh@Test.vn', password: 'matkhau123', name: 'Minh' } });
+  r = await a('/api/auth/register', { method: 'POST', body: { email: 'Minh@Test.vn', password: 'matkhau123', name: 'Minh', consent: true } });
   assert.equal(r.status, 200); assert.equal(r.json.user.plan.kind, 'trial'); step('đăng ký được 3 ngày dùng thử');
   const trialDays = (r.json.user.trialEnds - Date.now()) / 864e5;
   assert.ok(trialDays > 2.99 && trialDays <= 3);
 
-  r = await b('/api/auth/register', { method: 'POST', body: { email: 'minh@test.vn', password: 'matkhau123' } });
+  r = await b('/api/auth/register', { method: 'POST', body: { email: 'minh@test.vn', password: 'matkhau123', consent: true } });
   assert.equal(r.status, 409); step('không cho trùng email (không phân biệt hoa thường)');
 
-  r = await b('/api/auth/register', { method: 'POST', body: { email: 'ban@test.vn', password: 'ngan' } });
+  r = await b('/api/auth/register', { method: 'POST', body: { email: 'ban@test.vn', password: 'ngan', consent: true } });
   assert.equal(r.status, 400); step('chặn mật khẩu ngắn');
 
-  r = await a('/api/auth/register', { method: 'POST', body: { email: 'x@y.vn', password: '12345678' }, headers: { 'content-type': 'text/plain' } });
+  r = await a('/api/auth/register', { method: 'POST', body: { email: 'x@y.vn', password: '12345678', consent: true }, headers: { 'content-type': 'text/plain' } });
   assert.equal(r.status, 415);
   r = await a('/api/data', { method: 'PUT', body: { cfg: {} }, headers: { origin: 'https://ke-xau.example' } });
   assert.equal(r.status, 403); step('chặn yêu cầu gửi chéo trang');
@@ -99,7 +101,7 @@ try {
   // ---- payOS: mã QR ----
   r = await a('/api/pay/create', { method: 'POST', body: { months: 3, method: 'qr' } });
   assert.equal(r.status, 502); step('payOS với khóa giả: báo lỗi rõ ràng, không treo');
-  const orders = fs.readdirSync(path.join(env.DATA_DIR, 'orders')).map((f) => JSON.parse(fs.readFileSync(path.join(env.DATA_DIR, 'orders', f))));
+  const orders = fs.readdirSync(path.join(env.DATA_DIR, 'orders')).map((f) => JSON.parse(openDoc(fs.readFileSync(path.join(env.DATA_DIR, 'orders', f), 'utf8'))));
   const qrOrder = orders.find((o) => o.provider === 'payos');
   const { PayOS } = await import('@payos/node');
   const po = new PayOS({ clientId: 'x', apiKey: 'x', checksumKey: env.PAYOS_CHECKSUM_KEY });
@@ -125,7 +127,7 @@ try {
   r = await a('/api/admin/claim', { method: 'POST', body: { code: 'MA-QUAN-TRI-THU' } });
   assert.equal(r.json.user.role, 'admin'); step('nhận quyền quản trị bằng mã');
   const c = client();
-  await c('/api/auth/register', { method: 'POST', body: { email: 'khach@test.vn', password: 'matkhau456' } });
+  await c('/api/auth/register', { method: 'POST', body: { email: 'khach@test.vn', password: 'matkhau456', consent: true } });
   r = await c('/api/admin/claim', { method: 'POST', body: { code: 'MA-QUAN-TRI-THU' } });
   assert.equal(r.status, 409); step('mã quản trị chỉ dùng được một lần');
   r = await a('/api/admin/overview');
@@ -151,7 +153,7 @@ try {
   r = await a('/api/board', { method: 'POST', body: { nick: 'Minh <b>', life: 74.44 } });
   assert.equal(r.json.joined, true);
   const d2 = client();
-  await d2('/api/auth/register', { method: 'POST', body: { email: 'thu@test.vn', password: 'matkhau789' } });
+  await d2('/api/auth/register', { method: 'POST', body: { email: 'thu@test.vn', password: 'matkhau789', consent: true } });
   await d2('/api/data', { method: 'PUT', body: { cfg: {}, tasks: [{ id: 'a', t: 'x', done: true, doneAt: Date.now() }], bought: [{ id: 'run', h: 7, at: Date.now() }, { id: 'run', h: 9999, at: Date.now() }] } });
   r = await d2('/api/board', { method: 'POST', body: { nick: 'Thu', life: 999 } });
   r = await d2('/api/board');
@@ -171,7 +173,7 @@ try {
 
   // ---- Xóa tài khoản ----
   const z = client();
-  await z('/api/auth/register', { method: 'POST', body: { email: 'xoa@test.vn', password: 'matkhau000' } });
+  await z('/api/auth/register', { method: 'POST', body: { email: 'xoa@test.vn', password: 'matkhau000', consent: true } });
   await z('/api/board', { method: 'POST', body: { nick: 'Xoa', life: 70 } });
   r = await z('/api/account/delete', { method: 'POST', body: { password: 'sai' } });
   assert.equal(r.status, 403);
@@ -181,8 +183,17 @@ try {
   r = await z('/api/auth/login', { method: 'POST', body: { email: 'xoa@test.vn', password: 'matkhau000' } });
   assert.equal(r.status, 401);
   r = await z('/api/board'); assert.ok(!r.json.life.some((x) => x.nick === 'Xoa'));
-  r = await z('/api/auth/register', { method: 'POST', body: { email: 'xoa@test.vn', password: 'matkhau000' } });
+  r = await z('/api/auth/register', { method: 'POST', body: { email: 'xoa@test.vn', password: 'matkhau000', consent: true } });
   assert.equal(r.status, 200); step('xóa tài khoản: cần mật khẩu, xóa sạch, đăng ký lại được');
+
+  // ---- consent, encryption, contact ----
+  r = await client()('/api/auth/register', { method: 'POST', body: { email: 'noconsent@test.vn', password: 'matkhau123' } });
+  assert.equal(r.status, 400); step('đăng ký phải đồng ý điều khoản');
+  const raw = fs.readFileSync(path.join(env.DATA_DIR, 'data', fs.readdirSync(path.join(env.DATA_DIR, 'data'))[0]), 'utf8');
+  assert.ok(raw.startsWith('enc:v1:') && !raw.includes('birth')); step('dữ liệu lưu trên đĩa đã mã hóa');
+  r = await client()('/api/contact', { method: 'POST', body: { email: 'x@y.vn', topic: 'refund', message: 'Please refund order 123, double charge.' } });
+  assert.equal(r.status, 200);
+  r = await a('/api/admin/overview'); assert.equal(r.json.messages[0].topic, 'refund'); step('liên hệ / khiếu nại tới được trang quản trị');
 
   r = await a('/api/auth/logout', { method: 'POST' });
   r = await a('/api/me'); assert.equal(r.json.user, null); step('đăng xuất');

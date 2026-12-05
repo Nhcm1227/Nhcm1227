@@ -3,6 +3,7 @@ export const PRICE = Number(process.env.PRICE_VND || 24000);
 export const TRIAL_DAYS = 3;
 export const MONTH_DAYS = 30;
 export const PACKS = [1, 3, 6, 12];
+export const TERMS_VERSION = '2026-12-05';
 
 export function planOf(u, now = Date.now()) {
   if ((u.paidUntil || 0) > now) return { kind: 'paid', until: u.paidUntil };

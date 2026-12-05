@@ -16,7 +16,7 @@ HEAD = '''<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Memento">
+<meta name="apple-mobile-web-app-title" content="Ashclock">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="/icon-512.png">
@@ -27,7 +27,7 @@ HEAD = '''<!doctype html>
 </head>
 <body data-tab="{tab}">
 <div class="col">
-<header class="top"><h1>{heading}</h1><a class="brand" href="/">Memento</a></header>
+<header class="top"><h1>{heading}</h1><a class="brand" href="/">Ashclock</a></header>
 '''
 FOOT = '''</div>
 <nav class="tabs" id="tabs"></nav>
@@ -44,7 +44,7 @@ def page(file, title, heading, tab, desc, main, script):
     open(os.path.join(OUT, file), 'w').write(html)
 
 # ------------------------------------------------------------------ Clock
-page('index.html', 'Memento', 'Clock', 'clock',
+page('index.html', 'Ashclock', 'Clock', 'clock',
  'How many days you have left, counted to the second.',
  '''
 <main>
@@ -75,7 +75,7 @@ M.boot().then(function (S) {
     ["If today were the last day of my life, would I want to do what I am about to do today?", "Steve Jobs, 2005"],
     ["Do not act as if you were going to live ten thousand years. Death hangs over you.", "Marcus Aurelius"],
     ["Here lies someone who meant to start tomorrow.", "An epitaph nobody wants"],
-    ["Tomorrow is the most beautiful excuse laziness ever invented.", "Memento"]
+    ["Tomorrow is the most beautiful excuse laziness ever invented.", "Ashclock"]
   ];
   var q = Q[new Date().getDate() % Q.length];
   $("quote").textContent = "\\u201c" + q[0] + "\\u201d"; $("quoteBy").textContent = q[1];
@@ -98,7 +98,7 @@ M.boot().then(function (S) {
 ''')
 
 # ------------------------------------------------------------------ Certificate
-page('certificate.html', 'Death Certificate · Memento', 'Certificate', 'clock',
+page('certificate.html', 'Death Certificate · Ashclock', 'Certificate', 'clock',
  'Your expected date of death, based on your habits.',
  '''
 <main>
@@ -135,7 +135,7 @@ M.boot().then(function (S) {
   $("used").textContent = M.fmt(used * 100, 1) + "%";
   $("stamp").innerHTML = r.floored ? "Living on<br>borrowed time" : used > .75 ? "Running<br>out" : "Not yet<br>too late";
   $("share").addEventListener("click", function () {
-    var text = "Memento says I die on " + M.date(S.deathAt) + ", aged " + M.fmt(r.total, 1) + ". How long do you have?";
+    var text = "Ashclock says I die on " + M.date(S.deathAt) + ", aged " + M.fmt(r.total, 1) + ". How long do you have?";
     var data = { title: "My death certificate", text: text, url: location.origin };
     if (navigator.share) { navigator.share(data).catch(function () {}); return; }
     try { navigator.clipboard.writeText(text + " " + location.origin).then(function () { M.toast("Copied. Paste it anywhere."); }, function () { M.toast(text); }); }
@@ -145,7 +145,7 @@ M.boot().then(function (S) {
 ''')
 
 # ------------------------------------------------------------------ What is left
-page('weeks.html', 'What Is Left · Memento', 'What is left', 'clock',
+page('weeks.html', 'What Is Left · Ashclock', 'What is left', 'clock',
  'Your remaining life, counted in things you can picture.',
  '''
 <main>
@@ -196,7 +196,7 @@ M.boot().then(function (S) {
 ''')
 
 # ------------------------------------------------------------------ Tasks
-page('tasks.html', 'Tasks · Memento', 'Tasks', 'tasks',
+page('tasks.html', 'Tasks · Ashclock', 'Tasks', 'tasks',
  'Things to finish before it is too late, with an alarm at every deadline.',
  '''
 <main>
@@ -216,7 +216,7 @@ page('tasks.html', 'Tasks · Memento', 'Tasks', 'tasks',
   </section>
   <section id="notifyBox" hidden>
     <button class="btn" type="button" id="notify">Allow notifications</button>
-    <p class="dim small">Alarms also show on screen while Memento is open.</p>
+    <p class="dim small">Alarms also show on screen while Ashclock is open.</p>
   </section>
   <div data-ad hidden></div>
 </main>
@@ -272,7 +272,7 @@ M.boot().then(function (S) {
 ''')
 
 # ------------------------------------------------------------------ Hours
-page('hours.html', 'Hours · Memento', 'Hours', 'hours',
+page('hours.html', 'Hours · Ashclock', 'Hours', 'hours',
  'Buy hours of life with things that are good for you. Lose them to the rest.',
  '''
 <main>
@@ -328,7 +328,7 @@ M.boot().then(function (S) {
 ''')
 
 # ------------------------------------------------------------------ Rank
-page('rank.html', 'Rank · Memento', 'Rank', 'rank',
+page('rank.html', 'Rank · Ashclock', 'Rank', 'rank',
  'Compare your expected lifespan, hours earned and tasks finished with everyone else.',
  '''
 <main>
@@ -396,7 +396,7 @@ M.boot().then(function (S) {
 ''')
 
 # ------------------------------------------------------------------ Profile
-page('profile.html', 'Health Profile · Memento', 'Profile', 'you',
+page('profile.html', 'Health Profile · Ashclock', 'Profile', 'you',
  'Your habits and conditions. They decide the date on your certificate.',
  '''
 <main>
@@ -414,6 +414,8 @@ page('profile.html', 'Health Profile · Memento', 'Profile', 'you',
     <span class="label">Conditions</span>
     <div id="ills"></div>
     <p class="note">A statistical estimate from large studies, not a diagnosis. If you are ill, the number that matters is the one your doctor gives you.</p>
+    <p class="dim small" id="where">&nbsp;</p>
+    <button class="linkbtn" type="button" id="clear">Clear my health profile</button>
   </section>
   <section>
     <span class="label">Result</span>
@@ -465,6 +467,11 @@ M.boot().then(function (S) {
   document.querySelectorAll(".seg[data-key]").forEach(function (g) {
     g.addEventListener("click", function (e) { var v = e.target.getAttribute("data-v"); if (v === null) return; c[g.getAttribute("data-key")] = v; changed(); });
   });
+  $("where").textContent = S.srv.user ? "Health details are sensitive data. They are stored encrypted in your account, used only for this estimate, and never shown on the leaderboard." : "Without an account, these details never leave this device.";
+  $("clear").addEventListener("click", function () {
+    Object.keys(M.DEFAULTS).forEach(function (k) { c[k] = Array.isArray(M.DEFAULTS[k]) ? [] : M.DEFAULTS[k]; });
+    changed(); M.toast("Health profile cleared.");
+  });
   $("ills").addEventListener("change", function (e) {
     c.ills = (c.ills || []).filter(function (x) { return x !== e.target.value; });
     if (e.target.checked) c.ills.push(e.target.value);
@@ -475,7 +482,7 @@ M.boot().then(function (S) {
 ''')
 
 # ------------------------------------------------------------------ Account
-page('account.html', 'You · Memento', 'You', 'you',
+page('account.html', 'You · Ashclock', 'You', 'you',
  'Your account, plan and settings.',
  '''
 <main>
@@ -485,6 +492,7 @@ page('account.html', 'You · Memento', 'You', 'you',
       <div class="field" id="nameF"><label class="label" for="name">Name (optional)</label><input type="text" id="name" maxlength="60" autocomplete="nickname"></div>
       <div class="field"><label class="label" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
       <div class="field"><label class="label" for="pass">Password, 8+ characters</label><input type="password" id="pass" autocomplete="new-password" required></div>
+      <label class="check" id="consentF"><input type="checkbox" id="consent"><span class="grow small">I am 16 or older. I accept the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>, and I agree that Ashclock stores my health profile to calculate my estimate.</span></label>
       <p class="err" id="authErr" role="alert"></p>
       <button class="btn red" type="submit" id="authBtn">Create account · 3 days free</button>
       <p class="dim small" id="authNote">Everything you entered on this device moves into your account.</p>
@@ -499,13 +507,22 @@ page('account.html', 'You · Memento', 'You', 'you',
     <a class="row" href="/premium"><span class="grow"><span class="k">Premium</span><span class="v" id="planV">&nbsp;</span></span></a>
     <a class="row" href="/profile"><span class="grow"><span class="k">Health profile</span><span class="v">Habits and conditions</span></span></a>
     <a class="row" href="/certificate"><span class="grow"><span class="k">Death certificate</span><span class="v">Share your date</span></span></a>
-    <a class="row" href="/terms"><span class="grow"><span class="k">Terms and privacy</span><span class="v">What we keep and why</span></span></a>
+    <a class="row" href="/privacy"><span class="grow"><span class="k">Privacy policy</span><span class="v">What we keep, why, and your rights</span></span></a>
+    <a class="row" href="/terms"><span class="grow"><span class="k">Terms of service</span><span class="v">Including refunds and complaints</span></span></a>
+    <a class="row" href="/contact"><span class="grow"><span class="k">Contact and complaints</span><span class="v">Support, refunds, privacy requests</span></span></a>
+    <a class="row" href="/licenses"><span class="grow"><span class="k">Licenses</span><span class="v">Fonts and open-source software</span></span></a>
     <a class="row" href="/admin" id="adminRow" hidden><span class="grow"><span class="k">Admin</span><span class="v">Users, revenue, orders</span></span></a>
   </nav>
   <section id="install" hidden>
     <span class="label">Install</span>
-    <p class="dim small" id="installText">Add Memento to your home screen to use it like an app.</p>
+    <p class="dim small" id="installText">Add Ashclock to your home screen to use it like an app.</p>
     <button class="btn" type="button" id="installBtn" hidden>Install</button>
+  </section>
+  <section>
+    <span class="label">Your data</span>
+    <button class="btn" type="button" id="export">Download my data</button>
+    <button class="btn" type="button" id="adPrefs">Ad privacy choices</button>
+    <p class="dim small" id="adPrefsNote">&nbsp;</p>
   </section>
   <section id="danger" hidden>
     <button class="btn" type="button" id="logout">Sign out</button>
@@ -529,7 +546,7 @@ M.boot().then(function (S) {
   $("planV").textContent = p.kind === "paid" ? "Active, " + M.dur(p.left) + " left" : p.kind === "trial" ? "Free trial, " + M.dur(p.left) + " left" : p.kind === "free" ? "Trial ended" : "3 days free with an account";
   function setMode(m) {
     mode = m; $("mUp").setAttribute("aria-pressed", String(m === "up")); $("mIn").setAttribute("aria-pressed", String(m === "in"));
-    $("nameF").hidden = m !== "up"; $("authNote").hidden = m !== "up"; $("authErr").textContent = "";
+    $("nameF").hidden = m !== "up"; $("authNote").hidden = m !== "up"; $("consentF").hidden = m !== "up"; $("authErr").textContent = "";
     $("authBtn").textContent = m === "up" ? "Create account \\u00b7 3 days free" : "Sign in";
     $("pass").setAttribute("autocomplete", m === "up" ? "new-password" : "current-password");
   }
@@ -540,8 +557,9 @@ M.boot().then(function (S) {
     var email = $("email").value.trim(), pass = $("pass").value;
     if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) { $("authErr").textContent = "That email does not look right."; return; }
     if (pass.length < 8) { $("authErr").textContent = "Password needs at least 8 characters."; return; }
+    if (mode === "up" && !$("consent").checked) { $("authErr").textContent = "Please tick the box to continue."; return; }
     $("authBtn").disabled = true;
-    var body = { email: email, password: pass }; if (mode === "up") body.name = $("name").value.trim();
+    var body = { email: email, password: pass }; if (mode === "up") { body.name = $("name").value.trim(); body.consent = true; }
     M.api(mode === "up" ? "auth/register" : "auth/login", { method: "POST", body: body }).then(function (x) {
       if (!x.ok) { $("authBtn").disabled = false; $("authErr").textContent = x.j.error || "That did not work. Try again."; return; }
       var go = function () { location.href = next && next.charAt(0) === "/" ? next : "/"; };
@@ -565,12 +583,20 @@ M.boot().then(function (S) {
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; $("install").hidden = false; $("installBtn").hidden = false; });
     $("installBtn").addEventListener("click", function () { if (deferred) { deferred.prompt(); deferred = null; } });
   }
+  function adNote() { var c = M.adChoice(); $("adPrefsNote").textContent = c === "yes" ? "Google ads: allowed." : c === "no" ? "Google ads: off. You see our own notice instead." : "Not chosen yet."; }
+  adNote();
+  $("adPrefs").addEventListener("click", function () { M.setAdChoice(M.adChoice() === "yes" ? "no" : "yes"); adNote(); M.toast(M.adChoice() === "yes" ? "Ads allowed." : "Google ads turned off."); });
+  $("export").addEventListener("click", function () {
+    var pack = { exportedAt: new Date().toISOString(), account: S.srv.user, profile: S.cfg, tasks: S.tasks, hours: S.bought, estimate: { lifespan: S.result.total, expectedDeath: S.deathAt.toISOString() } };
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" })); a.download = "ashclock-data.json";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
   setMode(next ? "in" : "up");
 });
 ''')
 
 # ------------------------------------------------------------------ Premium
-page('premium.html', 'Premium · Memento', 'Premium', 'you',
+page('premium.html', 'Premium · Ashclock', 'Premium', 'you',
  'No ads, unlimited tasks and an alarm at every deadline.',
  '''
 <main>
@@ -591,7 +617,7 @@ page('premium.html', 'Premium · Memento', 'Premium', 'you',
     <button class="btn red block" type="button" id="qr">Pay by bank QR</button>
     <button class="btn block" type="button" id="card">Pay by Visa / Mastercard</button>
     <p class="err" id="err" role="alert"></p>
-    <p class="dim small">Payments are handled by payOS (QR) and VNPAY (cards). Memento never sees your card. No automatic renewal: you pay for the period you choose.</p>
+    <p class="dim small">Payments are handled by payOS (QR) and VNPAY (cards). Ashclock never sees your card. No automatic renewal: you pay for the period you choose.</p>
   </section>
   <section id="nativeNote" hidden>
     <p class="dim">Premium can't be purchased inside the app yet.</p>
@@ -638,28 +664,7 @@ M.boot().then(function (S) {
 });
 ''')
 
-# ------------------------------------------------------------------ Terms
-page('terms.html', 'Terms and Privacy · Memento', 'Terms', 'you',
- 'Terms of use, privacy policy and refund policy for Memento.',
- '''
-<main class="small" style="gap:26px">
-  <p class="dim">Effective December 3, 2026.</p>
-  <section><h2>What Memento is</h2><p>A personal reminder tool: a countdown, a lifespan estimate from your habits, a task list with alarms and a leaderboard. Lifespan figures are statistical estimates from published research. They are not medical advice or a diagnosis. Ask a doctor about your health.</p></section>
-  <section id="privacy"><h2>Privacy</h2>
-    <p>We store your email, optional name, the profile you enter (birth date, habits, conditions), your tasks, your Hours entries and your payment history.</p>
-    <p>We use this data only to run Memento for you. We do not sell it. The leaderboard shows only the display name you choose and your final numbers, never your health details.</p>
-    <p>Free users see ads served by Google. Google may use cookies to show and measure ads. Premium users see no ads.</p>
-    <p>Data is stored privately on Vercel. Passwords are hashed and cannot be read by anyone, including us.</p>
-    <p>You can delete your account and all its data at any time under You → Delete account.</p>
-  </section>
-  <section><h2>Accounts</h2><p>Keep your password safe. We may suspend accounts used for abuse, payment fraud or anything illegal.</p></section>
-  <section><h2>Premium and payments</h2>
-    <p>New accounts get every feature free for 3 days. Premium costs 24,000 VND per 30 days, bought for 1, 3, 6 or 12 months at a time. There is no automatic renewal.</p>
-    <p>Payments are processed by payOS (bank QR) and VNPAY (Visa / Mastercard). We never receive or store your card details.</p>
-  </section>
-  <section id="refunds"><h2>Refunds</h2>
-    <p>If you were charged and Premium did not activate within 24 hours, we activate it or refund you in full. Double charges are refunded. You can ask for a refund within 7 days of your first payment.</p>
-  </section>
-</main>
-''', 'M.boot();')
+import sys; sys.path.insert(0, os.path.dirname(__file__))
+import legal_pages
+legal_pages.build(page)
 print('pages built')

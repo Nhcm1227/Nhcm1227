@@ -1,7 +1,7 @@
 {
-  "name": "memento-ios",
+  "name": "ashclock-ios",
   "private": true,
-  "description": "iOS shell for Memento. The app runs the live web app and adds native notifications.",
+  "description": "iOS shell for Ashclock. The app runs the live web app and adds native notifications.",
   "scripts": {
     "sync": "cap sync ios",
     "open": "cap open ios"

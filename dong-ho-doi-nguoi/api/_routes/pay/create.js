@@ -36,8 +36,8 @@ export default handle(async (req, res) => {
       const link = await (await payos()).paymentRequests.create({
         orderCode,
         amount,
-        description: `MEMENTO${months}M`,
-        items: [{ name: `Memento Premium ${months} mo`, quantity: 1, price: amount }],
+        description: `ASHCLOCK${months}M`,
+        items: [{ name: `Ashclock Premium ${months} mo`, quantity: 1, price: amount }],
         returnUrl: `${origin}/premium?pay=return&order=${orderCode}`,
         cancelUrl: `${origin}/premium?pay=cancel&order=${orderCode}`,
       });
@@ -46,7 +46,7 @@ export default handle(async (req, res) => {
       url = vnpayCheckoutUrl({
         orderCode,
         amount,
-        info: `Memento Premium ${months} months, order ${orderCode}`,
+        info: `Ashclock Premium ${months} months, order ${orderCode}`,
         returnUrl: `${origin}/api/pay/vnpay-return`,
         ip: clientIp(req),
         bankCode: method === 'card' ? 'INTCARD' : 'VNPAYQR',

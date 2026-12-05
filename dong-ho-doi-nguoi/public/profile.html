@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Health Profile · Memento</title>
+<title>Health Profile · Ashclock</title>
 <meta name="description" content="Your habits and conditions. They decide the date on your certificate.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Memento">
-<meta property="og:title" content="Health Profile · Memento">
+<meta name="apple-mobile-web-app-title" content="Ashclock">
+<meta property="og:title" content="Health Profile · Ashclock">
 <meta property="og:description" content="Your habits and conditions. They decide the date on your certificate.">
 <meta property="og:image" content="/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
 </head>
 <body data-tab="you">
 <div class="col">
-<header class="top"><h1>Profile</h1><a class="brand" href="/">Memento</a></header>
+<header class="top"><h1>Profile</h1><a class="brand" href="/">Ashclock</a></header>
 <main>
   <section>
     <p class="dim" id="sampleNote">Every change moves your date immediately.</p>
@@ -39,6 +39,8 @@
     <span class="label">Conditions</span>
     <div id="ills"></div>
     <p class="note">A statistical estimate from large studies, not a diagnosis. If you are ill, the number that matters is the one your doctor gives you.</p>
+    <p class="dim small" id="where">&nbsp;</p>
+    <button class="linkbtn" type="button" id="clear">Clear my health profile</button>
   </section>
   <section>
     <span class="label">Result</span>
@@ -92,6 +94,11 @@ M.boot().then(function (S) {
   });
   document.querySelectorAll(".seg[data-key]").forEach(function (g) {
     g.addEventListener("click", function (e) { var v = e.target.getAttribute("data-v"); if (v === null) return; c[g.getAttribute("data-key")] = v; changed(); });
+  });
+  $("where").textContent = S.srv.user ? "Health details are sensitive data. They are stored encrypted in your account, used only for this estimate, and never shown on the leaderboard." : "Without an account, these details never leave this device.";
+  $("clear").addEventListener("click", function () {
+    Object.keys(M.DEFAULTS).forEach(function (k) { c[k] = Array.isArray(M.DEFAULTS[k]) ? [] : M.DEFAULTS[k]; });
+    changed(); M.toast("Health profile cleared.");
   });
   $("ills").addEventListener("change", function (e) {
     c.ills = (c.ills || []).filter(function (x) { return x !== e.target.value; });

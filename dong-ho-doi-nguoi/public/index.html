@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Memento</title>
+<title>Ashclock</title>
 <meta name="description" content="How many days you have left, counted to the second.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Memento">
-<meta property="og:title" content="Memento">
+<meta name="apple-mobile-web-app-title" content="Ashclock">
+<meta property="og:title" content="Ashclock">
 <meta property="og:description" content="How many days you have left, counted to the second.">
 <meta property="og:image" content="/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
 </head>
 <body data-tab="clock">
 <div class="col">
-<header class="top"><h1>Clock</h1><a class="brand" href="/">Memento</a></header>
+<header class="top"><h1>Clock</h1><a class="brand" href="/">Ashclock</a></header>
 <main>
   <a class="note" id="sample" href="/profile" hidden>This is a sample life. Enter your birth date and habits →</a>
   <section aria-live="off">
@@ -55,7 +55,7 @@ M.boot().then(function (S) {
     ["If today were the last day of my life, would I want to do what I am about to do today?", "Steve Jobs, 2005"],
     ["Do not act as if you were going to live ten thousand years. Death hangs over you.", "Marcus Aurelius"],
     ["Here lies someone who meant to start tomorrow.", "An epitaph nobody wants"],
-    ["Tomorrow is the most beautiful excuse laziness ever invented.", "Memento"]
+    ["Tomorrow is the most beautiful excuse laziness ever invented.", "Ashclock"]
   ];
   var q = Q[new Date().getDate() % Q.length];
   $("quote").textContent = "\u201c" + q[0] + "\u201d"; $("quoteBy").textContent = q[1];

@@ -1,14 +1,14 @@
-# Memento for iOS
+# Ashclock for iOS
 
 A native iOS shell (Capacitor 8) around the live web app, plus native notifications so deadline
-alarms fire when the app is closed. Bundle id: `com.mementoclock.app`.
+alarms fire when the app is closed. Bundle id: `com.ashclock.app`.
 
 ## Ship to TestFlight without a Mac
 
 1. Apple Developer Program account (99 USD/year).
-2. App Store Connect: create the app with bundle id `com.mementoclock.app`, then create an API key
+2. App Store Connect: create the app with bundle id `com.ashclock.app`, then create an API key
    (Users and Access → Integrations → App Store Connect API).
-3. codemagic.io: connect this GitHub repository, add the API key as an integration named `memento_asc`.
+3. codemagic.io: connect this GitHub repository, add the API key as an integration named `ashclock_asc`.
 4. Start the `ios-testflight` workflow (`codemagic.yaml` at the repository root). The build lands in TestFlight.
 
 ## With a Mac

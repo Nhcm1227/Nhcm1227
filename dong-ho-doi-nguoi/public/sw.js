@@ -1,5 +1,5 @@
 // Keeps the app shell cached so pages open fast and work offline. Never caches /api.
-const CACHE = 'memento-v2';
+const CACHE = 'ashclock-v3';
 const SHELL = ['/', '/tasks', '/hours', '/rank', '/account', '/assets/app.css', '/assets/core.js', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {

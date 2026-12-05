@@ -8,9 +8,10 @@ export default handle(async (req, res) => {
   allow(req, 'GET');
   await requireAdmin(req);
   const now = Date.now();
-  const [users, orders] = await Promise.all([
+  const [users, orders, messages] = await Promise.all([
     listPaths('users/').then((p) => getMany(p)),
     listPaths('orders/').then((p) => getMany(p)),
+    listPaths('contact/').then((p) => getMany(p)),
   ]);
   const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
   const paid = orders.filter((o) => o.status === 'PAID');
@@ -42,6 +43,7 @@ export default handle(async (req, res) => {
         orderCode: o.orderCode, email: o.email, months: o.months, amount: o.amount, method: o.method,
         provider: o.provider, status: o.status, createdAt: o.createdAt, paidAt: o.paidAt || 0, ref: o.ref || '',
       })),
+    messages: messages.sort((a, b) => b.at - a.at).slice(0, 200),
     config: {
       storage: usingBlob() ? 'Vercel Blob (private)' : 'Local files (testing only)',
       payments: providers(),

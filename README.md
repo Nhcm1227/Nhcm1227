@@ -9,5 +9,5 @@ Nhcm1227/Nhcm1227 is a ✨ special ✨ repository because its `README.md` (this 
 You can click the Preview link to take a look at your changes.
 --->
 
-## Memento
-A life countdown that turns your habits into a date. Web: https://dong-ho-doi-nguoi.vercel.app · code in `dong-ho-doi-nguoi/`, iOS shell in `memento-ios/`.
+## Ashclock
+A life countdown that turns your habits into a date. Web: https://dong-ho-doi-nguoi.vercel.app · code in `dong-ho-doi-nguoi/`, iOS shell in `ashclock-ios/`.

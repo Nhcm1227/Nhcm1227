@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Memento Admin</title>
+<title>Ashclock Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;600&display=swap">
@@ -79,7 +79,7 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>Memento <span>admin</span></h1>
+    <h1>Ashclock <span>admin</span></h1>
     <div class="row">
       <span class="hint" id="whoami"></span>
       <button id="refresh" type="button" hidden>Reload</button>
@@ -145,6 +145,16 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
           <table>
             <thead><tr><th>Email</th><th>Plan</th><th>Until</th><th>Joined</th><th>Last seen</th><th>Action</th></tr></thead>
             <tbody id="users"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Messages and complaints</h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Received</th><th>Topic</th><th>Email</th><th>Message</th></tr></thead>
+            <tbody id="messages"></tbody>
           </table>
         </div>
       </section>
@@ -220,6 +230,10 @@ td.mono { font-family: var(--f-mono); font-size: .78rem; white-space: nowrap; }
     var urlRow = function (label, url) { return "<dt>" + label + "</dt><dd>" + esc(url) + '<button type="button" class="copy" data-copy="' + esc(url) + '">Copy</button></dd>'; };
     $("cfgUrls").innerHTML = urlRow("payOS: Webhook URL", c.payosWebhook) + urlRow("VNPAY: IPN URL", c.vnpayIpn) + urlRow("VNPAY: Return URL", c.vnpayReturn);
     renderUsers(); renderOrders();
+    var msgs = data.messages || [];
+    $("messages").innerHTML = msgs.length ? msgs.map(function (m) {
+      return '<tr><td class="mono">' + dt(m.at) + '</td><td><span class="pill ' + (m.topic === "complaint" || m.topic === "refund" ? "off" : "ok") + '">' + esc(m.topic) + "</span></td><td>" + esc(m.email) + '</td><td style="white-space:pre-wrap;min-width:280px">' + esc(m.message) + "</td></tr>";
+    }).join("") : '<tr><td colspan="4" class="hint">No messages.</td></tr>';
   }
 
   function renderUsers() {

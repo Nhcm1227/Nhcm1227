@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Death Certificate · Memento</title>
+<title>Death Certificate · Ashclock</title>
 <meta name="description" content="Your expected date of death, based on your habits.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Memento">
-<meta property="og:title" content="Death Certificate · Memento">
+<meta name="apple-mobile-web-app-title" content="Ashclock">
+<meta property="og:title" content="Death Certificate · Ashclock">
 <meta property="og:description" content="Your expected date of death, based on your habits.">
 <meta property="og:image" content="/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
 </head>
 <body data-tab="clock">
 <div class="col">
-<header class="top"><h1>Certificate</h1><a class="brand" href="/">Memento</a></header>
+<header class="top"><h1>Certificate</h1><a class="brand" href="/">Ashclock</a></header>
 <main>
   <article class="paper" aria-label="Death certificate">
     <div class="frame">
@@ -61,7 +61,7 @@ M.boot().then(function (S) {
   $("used").textContent = M.fmt(used * 100, 1) + "%";
   $("stamp").innerHTML = r.floored ? "Living on<br>borrowed time" : used > .75 ? "Running<br>out" : "Not yet<br>too late";
   $("share").addEventListener("click", function () {
-    var text = "Memento says I die on " + M.date(S.deathAt) + ", aged " + M.fmt(r.total, 1) + ". How long do you have?";
+    var text = "Ashclock says I die on " + M.date(S.deathAt) + ", aged " + M.fmt(r.total, 1) + ". How long do you have?";
     var data = { title: "My death certificate", text: text, url: location.origin };
     if (navigator.share) { navigator.share(data).catch(function () {}); return; }
     try { navigator.clipboard.writeText(text + " " + location.origin).then(function () { M.toast("Copied. Paste it anywhere."); }, function () { M.toast(text); }); }

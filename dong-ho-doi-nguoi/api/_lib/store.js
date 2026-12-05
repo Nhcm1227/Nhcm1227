@@ -1,7 +1,7 @@
-// Kho dữ liệu dạng tài liệu JSON.
-// Trên Vercel: Vercel Blob ở chế độ riêng tư (private), đọc không qua bộ nhớ đệm,
-// ghi có điều kiện theo ETag để hai yêu cầu cùng lúc không ghi đè nhau.
-// Khi chạy trên máy: lưu tệp trong thư mục DATA_DIR.
+// JSON document store.
+// On Vercel: private Vercel Blob, uncached reads, ETag-conditional writes so concurrent requests never clobber each other.
+// Locally: files under DATA_DIR.
+// Every document is encrypted with AES-256-GCM when DATA_KEY (32 bytes, base64) is set.
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -13,6 +13,32 @@ let blobMod;
 const blob = async () => (blobMod ||= await import('@vercel/blob'));
 const DIR = () => process.env.DATA_DIR || path.join(process.cwd(), '.data');
 const etagOf = (s) => crypto.createHash('sha1').update(s).digest('hex');
+
+const PREFIX = 'enc:v1:';
+function key() {
+  const k = process.env.DATA_KEY;
+  if (!k) return null;
+  const b = Buffer.from(k, 'base64');
+  if (b.length !== 32) throw new Error('DATA_KEY must be 32 bytes, base64');
+  return b;
+}
+export function seal(text) {
+  const k = key();
+  if (!k) return text;
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', k, iv);
+  const body = Buffer.concat([c.update(text, 'utf8'), c.final()]);
+  return PREFIX + Buffer.concat([iv, c.getAuthTag(), body]).toString('base64');
+}
+export function open(text) {
+  if (!text.startsWith(PREFIX)) return text; // documents written before encryption was switched on
+  const k = key();
+  if (!k) throw new Error('Encrypted data found but DATA_KEY is not set');
+  const raw = Buffer.from(text.slice(PREFIX.length), 'base64');
+  const d = crypto.createDecipheriv('aes-256-gcm', k, raw.subarray(0, 12));
+  d.setAuthTag(raw.subarray(12, 28));
+  return Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8');
+}
 
 function safe(p) {
   if (!/^[a-z0-9/_.-]+$/i.test(p) || p.includes('..')) throw new Error('Bad path ' + p);
@@ -26,24 +52,24 @@ export async function getDoc(p) {
     const r = await get(p, { access: 'private', useCache: false });
     if (!r || r.statusCode !== 200) return null;
     const text = await new Response(r.stream).text();
-    return { data: JSON.parse(text), etag: r.blob.etag };
+    return { data: JSON.parse(open(text)), etag: r.blob.etag };
   }
   try {
     const text = await fs.readFile(path.join(DIR(), p), 'utf8');
-    return { data: JSON.parse(text), etag: etagOf(text) };
+    return { data: JSON.parse(open(text)), etag: etagOf(text) };
   } catch (e) {
     if (e.code === 'ENOENT') return null;
     throw e;
   }
 }
 
-// create: chỉ ghi nếu chưa tồn tại. etag: chỉ ghi nếu chưa ai sửa từ lúc đọc.
+// create: write only if absent. etag: write only if nobody changed it since it was read.
 export async function putDoc(p, data, { etag, create } = {}) {
   safe(p);
-  const text = JSON.stringify(data);
+  const text = seal(JSON.stringify(data));
   if (usingBlob()) {
     const { put, BlobPreconditionFailedError, BlobError } = await blob();
-    const opts = { access: 'private', contentType: 'application/json', addRandomSuffix: false, cacheControlMaxAge: 60 };
+    const opts = { access: 'private', contentType: 'text/plain', addRandomSuffix: false, cacheControlMaxAge: 60 };
     if (etag) opts.ifMatch = etag;
     else if (!create) opts.allowOverwrite = true;
     try {
@@ -71,8 +97,8 @@ export async function putDoc(p, data, { etag, create } = {}) {
   await fs.writeFile(file, text);
 }
 
-// Đọc, sửa, ghi lại; tự thử lại nếu có người khác ghi chen vào.
-// fn trả về undefined nghĩa là không cần ghi.
+// Read, modify, write; retries when someone else wrote in between.
+// fn returning undefined means nothing to write.
 export async function updateDoc(p, fn, { create = false } = {}) {
   for (let i = 0; i < 6; i++) {
     const cur = await getDoc(p);

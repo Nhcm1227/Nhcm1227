@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>You · Memento</title>
+<title>You · Ashclock</title>
 <meta name="description" content="Your account, plan and settings.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Memento">
-<meta property="og:title" content="You · Memento">
+<meta name="apple-mobile-web-app-title" content="Ashclock">
+<meta property="og:title" content="You · Ashclock">
 <meta property="og:description" content="Your account, plan and settings.">
 <meta property="og:image" content="/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
 </head>
 <body data-tab="you">
 <div class="col">
-<header class="top"><h1>You</h1><a class="brand" href="/">Memento</a></header>
+<header class="top"><h1>You</h1><a class="brand" href="/">Ashclock</a></header>
 <main>
   <section id="out" hidden>
     <div class="seg" role="group" aria-label="Mode"><button type="button" id="mUp" aria-pressed="true">Create account</button><button type="button" id="mIn" aria-pressed="false">Sign in</button></div>
@@ -31,6 +31,7 @@
       <div class="field" id="nameF"><label class="label" for="name">Name (optional)</label><input type="text" id="name" maxlength="60" autocomplete="nickname"></div>
       <div class="field"><label class="label" for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
       <div class="field"><label class="label" for="pass">Password, 8+ characters</label><input type="password" id="pass" autocomplete="new-password" required></div>
+      <label class="check" id="consentF"><input type="checkbox" id="consent"><span class="grow small">I am 16 or older. I accept the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>, and I agree that Ashclock stores my health profile to calculate my estimate.</span></label>
       <p class="err" id="authErr" role="alert"></p>
       <button class="btn red" type="submit" id="authBtn">Create account · 3 days free</button>
       <p class="dim small" id="authNote">Everything you entered on this device moves into your account.</p>
@@ -45,13 +46,22 @@
     <a class="row" href="/premium"><span class="grow"><span class="k">Premium</span><span class="v" id="planV">&nbsp;</span></span></a>
     <a class="row" href="/profile"><span class="grow"><span class="k">Health profile</span><span class="v">Habits and conditions</span></span></a>
     <a class="row" href="/certificate"><span class="grow"><span class="k">Death certificate</span><span class="v">Share your date</span></span></a>
-    <a class="row" href="/terms"><span class="grow"><span class="k">Terms and privacy</span><span class="v">What we keep and why</span></span></a>
+    <a class="row" href="/privacy"><span class="grow"><span class="k">Privacy policy</span><span class="v">What we keep, why, and your rights</span></span></a>
+    <a class="row" href="/terms"><span class="grow"><span class="k">Terms of service</span><span class="v">Including refunds and complaints</span></span></a>
+    <a class="row" href="/contact"><span class="grow"><span class="k">Contact and complaints</span><span class="v">Support, refunds, privacy requests</span></span></a>
+    <a class="row" href="/licenses"><span class="grow"><span class="k">Licenses</span><span class="v">Fonts and open-source software</span></span></a>
     <a class="row" href="/admin" id="adminRow" hidden><span class="grow"><span class="k">Admin</span><span class="v">Users, revenue, orders</span></span></a>
   </nav>
   <section id="install" hidden>
     <span class="label">Install</span>
-    <p class="dim small" id="installText">Add Memento to your home screen to use it like an app.</p>
+    <p class="dim small" id="installText">Add Ashclock to your home screen to use it like an app.</p>
     <button class="btn" type="button" id="installBtn" hidden>Install</button>
+  </section>
+  <section>
+    <span class="label">Your data</span>
+    <button class="btn" type="button" id="export">Download my data</button>
+    <button class="btn" type="button" id="adPrefs">Ad privacy choices</button>
+    <p class="dim small" id="adPrefsNote">&nbsp;</p>
   </section>
   <section id="danger" hidden>
     <button class="btn" type="button" id="logout">Sign out</button>
@@ -78,7 +88,7 @@ M.boot().then(function (S) {
   $("planV").textContent = p.kind === "paid" ? "Active, " + M.dur(p.left) + " left" : p.kind === "trial" ? "Free trial, " + M.dur(p.left) + " left" : p.kind === "free" ? "Trial ended" : "3 days free with an account";
   function setMode(m) {
     mode = m; $("mUp").setAttribute("aria-pressed", String(m === "up")); $("mIn").setAttribute("aria-pressed", String(m === "in"));
-    $("nameF").hidden = m !== "up"; $("authNote").hidden = m !== "up"; $("authErr").textContent = "";
+    $("nameF").hidden = m !== "up"; $("authNote").hidden = m !== "up"; $("consentF").hidden = m !== "up"; $("authErr").textContent = "";
     $("authBtn").textContent = m === "up" ? "Create account \u00b7 3 days free" : "Sign in";
     $("pass").setAttribute("autocomplete", m === "up" ? "new-password" : "current-password");
   }
@@ -89,8 +99,9 @@ M.boot().then(function (S) {
     var email = $("email").value.trim(), pass = $("pass").value;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("authErr").textContent = "That email does not look right."; return; }
     if (pass.length < 8) { $("authErr").textContent = "Password needs at least 8 characters."; return; }
+    if (mode === "up" && !$("consent").checked) { $("authErr").textContent = "Please tick the box to continue."; return; }
     $("authBtn").disabled = true;
-    var body = { email: email, password: pass }; if (mode === "up") body.name = $("name").value.trim();
+    var body = { email: email, password: pass }; if (mode === "up") { body.name = $("name").value.trim(); body.consent = true; }
     M.api(mode === "up" ? "auth/register" : "auth/login", { method: "POST", body: body }).then(function (x) {
       if (!x.ok) { $("authBtn").disabled = false; $("authErr").textContent = x.j.error || "That did not work. Try again."; return; }
       var go = function () { location.href = next && next.charAt(0) === "/" ? next : "/"; };
@@ -114,6 +125,14 @@ M.boot().then(function (S) {
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; $("install").hidden = false; $("installBtn").hidden = false; });
     $("installBtn").addEventListener("click", function () { if (deferred) { deferred.prompt(); deferred = null; } });
   }
+  function adNote() { var c = M.adChoice(); $("adPrefsNote").textContent = c === "yes" ? "Google ads: allowed." : c === "no" ? "Google ads: off. You see our own notice instead." : "Not chosen yet."; }
+  adNote();
+  $("adPrefs").addEventListener("click", function () { M.setAdChoice(M.adChoice() === "yes" ? "no" : "yes"); adNote(); M.toast(M.adChoice() === "yes" ? "Ads allowed." : "Google ads turned off."); });
+  $("export").addEventListener("click", function () {
+    var pack = { exportedAt: new Date().toISOString(), account: S.srv.user, profile: S.cfg, tasks: S.tasks, hours: S.bought, estimate: { lifespan: S.result.total, expectedDeath: S.deathAt.toISOString() } };
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" })); a.download = "ashclock-data.json";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
   setMode(next ? "in" : "up");
 });
 </script>

@@ -17,6 +17,7 @@ import adminAction from './_routes/admin/action.js';
 import board from './_routes/board.js';
 import accountDelete from './_routes/account-delete.js';
 import adsTxt from './_routes/ads-txt.js';
+import contact from './_routes/contact.js';
 
 const ROUTES = {
   'auth/register': register,
@@ -36,6 +37,7 @@ const ROUTES = {
   'board': board,
   'account/delete': accountDelete,
   'ads.txt': adsTxt,
+  'contact': contact,
 };
 
 export default async function router(req, res) {

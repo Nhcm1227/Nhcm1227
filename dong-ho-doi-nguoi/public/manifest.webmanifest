@@ -1,6 +1,6 @@
 {
-  "name": "Memento",
-  "short_name": "Memento",
+  "name": "Ashclock",
+  "short_name": "Ashclock",
   "description": "Your life, counted down. Lifespan estimate, deadlines with alarms, and a leaderboard.",
   "lang": "en",
   "start_url": "/?source=app",

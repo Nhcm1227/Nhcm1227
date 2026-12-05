@@ -1,4 +1,4 @@
-# Memento (web + API)
+# Ashclock (web + API)
 
 Live: https://dong-ho-doi-nguoi.vercel.app
 
@@ -40,6 +40,7 @@ npm test
 | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` | Bank QR payments |
 | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_URL` | Card payments (`VNPAY_URL` = production endpoint when live) |
 | `ADSENSE_CLIENT`, `ADSENSE_SLOT` | Ads |
+| `DATA_KEY` | AES-256 key for encrypting stored data (set). Never change it, or stored data becomes unreadable |
 | `APP_URL` | Canonical URL once a custom domain is attached |
 
 Webhook / IPN URLs to give the payment providers are shown on `/admin`.
