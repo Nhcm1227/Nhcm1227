@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE work tool for founders, investors and builders: dense, clear, confident
+   IDEA an annual-report cover for an ecosystem: the stage ladder every startup climbs
+   PICTURE a giant vermilion staircase Idea → Series A, counts on each step, "You are here" marker; click a step to filter
+   COLOUR white / black / vermilion #ff4a1c as the one solid mass, concrete grey panels; night vermilion on #120d0b
+   TYPE Sofia Sans Condensed 800 display + Instrument Sans text
+   LAYOUT sign-in: vermilion ladder field beside one calm form column; app: sticky bar, ladder full width, three match columns */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4eee9);--mut:light-dark(#5b5754,#b3a89f);--line:light-dark(#e3e1de,#2e2521);--pan:light-dark(#f3f2f0,#1b1411);--con:light-dark(#d8d8d4,#2b221e);--acc:light-dark(#ff4a1c,#ff5c30);--acc2:light-dark(#ffe1d8,#3a1a10);--ok:light-dark(#0f7b4a,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,34px)}h3{font-size:21px;font-weight:600}
+p{margin:.3em 0}a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.bar{background:var(--acc2);padding:8px max(4vw,16px);font-size:14px;text-align:center}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:8px max(4vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font:800 24px/1 "Sofia Sans Condensed",sans-serif;text-decoration:none;flex:none}
+.logo svg{width:28px;height:28px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;color:var(--mut);font-weight:500;white-space:nowrap}
+nav a.on{color:var(--ink);background:var(--pan);box-shadow:inset 0 -3px 0 var(--acc)}
+nav a .n{display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--acc);color:#fff;font-size:13px;text-align:center}
+.q{flex:0 1 220px}
+.q input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pan)}
+.who{flex:none;display:flex;align-items:center;gap:8px}
+.who button{border:0;background:none;color:var(--mut);text-decoration:underline;padding:8px 4px;min-height:40px}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.head p{color:var(--mut);max-width:62ch}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;min-height:44px;white-space:nowrap;text-decoration:none;display:inline-grid;place-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:15px}
+.btn.wide{width:100%}
+.link{border:0;background:none;padding:6px 0;color:var(--ink);text-decoration:underline;min-height:36px}
+.fig{position:relative;height:clamp(260px,34vw,380px);margin:6px 0 28px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .step{cursor:pointer}.fig .step:hover rect.b{opacity:.85}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.panel{background:var(--pan);border-radius:14px;padding:18px}
+.panel h3{margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{flex:1}.row .t b{display:block}.row .t span{color:var(--mut);font-size:14px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;font-size:15px}
+.sc{flex:none;font:800 22px/1 "Sofia Sans Condensed",sans-serif;color:var(--acc);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filters select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;margin:2px 4px 2px 0;white-space:nowrap}
+.chip.a{background:var(--acc2);border-color:transparent}
+.chip.s{background:var(--ink);color:var(--bg);border-color:transparent}
+.chip.mem{border-color:var(--ok);color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.card h3{font-size:22px}
+.card .tg{color:var(--mut);font-size:15px}
+.meta{font-size:14px;color:var(--mut)}
+.card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.vote{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:38px;padding:4px 10px;font-weight:600}
+.vote.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.meter{height:8px;border-radius:4px;background:var(--con);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+.why{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
+.empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.kcol{background:var(--pan);border-radius:12px;padding:10px;min-height:220px}
+.kcol h3{font-size:18px;display:flex;justify-content:space-between}
+.kcol.over{outline:2px dashed var(--acc)}
+.kc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font-size:14px}
+.kc b{font-size:15px}
+.kc .mv{display:flex;gap:6px;margin-top:6px}
+.kc .mv button{flex:1;border:1px solid var(--line);background:var(--pan);border-radius:8px;min-height:36px}
+.kc input{width:100%;margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px}
+.big{font:800 clamp(40px,6vw,64px)/1 "Sofia Sans Condensed",sans-serif;color:var(--acc)}
+.split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+form.f{display:grid;gap:14px}
+.f label{display:grid;gap:4px;font-weight:500;font-size:15px}
+.f input,.f select,.f textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.f .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ck{display:flex;flex-wrap:wrap;gap:6px}
+.ck label,.f label.inl{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:400;cursor:pointer;min-height:40px}
+.f label.inl{border:0;padding:0;border-radius:0}
+.ck input,.inl input{width:auto;accent-color:var(--acc)}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:2px}
+.chk small{display:block;color:var(--mut)}
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.ev{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.ev .d{font:800 34px/1 "Sofia Sans Condensed",sans-serif;white-space:nowrap}
+.ev .d small{display:block;font:500 14px "Instrument Sans",sans-serif;color:var(--mut)}
+.inbox{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:16px;min-height:420px}
+.th{display:block;width:100%;text-align:left;border:0;background:none;padding:12px;border-radius:10px}
+.th.on{background:var(--pan)}
+.th span{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .n{display:inline-block;background:var(--acc);color:#fff;border-radius:10px;padding:0 6px;font-size:13px;margin-left:6px}
+.chat{border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:420px}
+.msgs{flex:1;padding:16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:55vh}
+.m{max-width:80%;padding:10px 14px;border-radius:14px;background:var(--pan);white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--acc2)}
+.m small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.send textarea{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);resize:vertical;min-height:44px}
+.note{font-size:14px;color:var(--mut)}
+.err{color:var(--bad);font-size:15px;min-height:1.4em;margin:0}
+.ok{color:var(--ok)}
+dialog{border:0;border-radius:16px;padding:0;width:min(680px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,6,4,.55)}
+.dlg{padding:22px;max-height:85vh;overflow-y:auto}
+.dlg .x{float:right;border:0;background:var(--pan);border-radius:50%;width:40px;height:40px;font-size:20px}
+.dlg dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:14px 0}
+.dlg dt{color:var(--mut)}.dlg dd{margin:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line);padding:24px max(4vw,16px);color:var(--mut);font-size:14px;text-align:center}
+/* Sign-in screen */
+.gate{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.gate .art{background:var(--acc);color:#fff;padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:clamp(24px,6vh,64px);position:relative;overflow:hidden}
+.gate .art .logo{color:#fff}
+.gate .art h1{font-size:clamp(38px,5vw,60px);max-width:12ch;position:relative}
+.gate .art ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;position:relative;font-size:17px;max-width:44ch}
+.gate .art svg.st{position:absolute;right:0;bottom:0;width:70%;height:36%}
+.gate .side{display:grid;place-items:center;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.gate form{width:min(420px,100%)}
+.tabs{display:flex;gap:4px;background:var(--pan);border-radius:12px;padding:4px;margin-bottom:22px}
+.tabs button{flex:1;border:0;background:none;border-radius:9px;padding:10px;font-weight:600;min-height:44px;color:var(--mut)}
+.tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.code{font:800 34px/1 "Sofia Sans Condensed",sans-serif!important;letter-spacing:.4em;text-align:center}
+.dev{background:var(--acc2);border-radius:10px;padding:10px 12px;font-size:14px}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);min-height:36px;padding:0 8px}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.roles label{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:2px;cursor:pointer;font-weight:600;text-align:center}
+.roles label small{font-weight:400;color:var(--mut);font-size:13px}
+.roles input{position:absolute;opacity:0}
+.roles label:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.roles label:has(input:focus-visible){outline:3px solid var(--acc)}
+@media(max-width:1340px){.q{display:none}}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.gate{grid-template-columns:minmax(0,1fr)}.gate .art{min-height:300px}.gate .art svg.st{height:55%;width:60%}}
+@media(max-width:600px){.top{flex-wrap:wrap}.logo{font-size:21px}nav{order:3;flex-basis:100%}.who{margin-left:auto}.ev{grid-template-columns:76px minmax(0,1fr)}.ev .btn{grid-column:2}.inbox{grid-template-columns:minmax(0,1fr)}.f .two{grid-template-columns:minmax(0,1fr)}.kan{grid-template-columns:repeat(5,minmax(230px,1fr))}.gate .art ul{display:none}.gate .art{min-height:240px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar" id="preview" hidden>Preview mode: accounts live only in this browser and no emails are sent. Run the Launchpad server to send real verification emails.</div>
+
+<section class="gate" id="gate" hidden>
+  <div class="art">
+    <a class="logo" href="#" aria-label="Launchpad"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="18" width="7" height="8" fill="#fff" opacity=".6"/><rect x="10.5" y="11" width="7" height="15" fill="#fff" opacity=".8"/><rect x="19" y="3" width="7" height="23" fill="#111"/></svg>Launchpad</a>
+    <svg class="st" viewBox="0 0 500 320" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><g fill="#fff"><rect x="0" y="250" width="100" height="70" opacity=".14"/><rect x="100" y="200" width="100" height="120" opacity=".2"/><rect x="200" y="140" width="100" height="180" opacity=".26"/><rect x="300" y="80" width="100" height="240" opacity=".32"/><rect x="400" y="10" width="100" height="310" fill="#111" opacity=".85"/></g></svg>
+    <h1>Find the people who take your idea up the next step</h1>
+    <ul><li>Match with angels, funds and accelerators that invest at your stage</li><li>Meet co-founders whose skills fill your gaps</li><li>Run your raise from first intro to signed cheque</li></ul>
+  </div>
+  <div class="side"><form class="f" id="authf" novalidate></form></div>
+</section>
+
+<div id="shell" hidden>
+<header class="top">
+  <a class="logo" href="#home" aria-label="Launchpad home"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="18" width="7" height="8" fill="#ff4a1c"/><rect x="10.5" y="11" width="7" height="15" fill="#ff4a1c"/><rect x="19" y="3" width="7" height="23" fill="currentColor"/></svg>Launchpad</a>
+  <nav id="nav" aria-label="Main">
+    <a href="#home">Overview</a><a href="#startups">Startups</a><a href="#investors">Investors</a><a href="#cofounders">Co-founders</a><a href="#match">Matches</a><a href="#pipeline">Fundraising</a><a href="#programs">Programs</a><a href="#inbox">Inbox</a><a href="#profile">Profile</a>
+  </nav>
+  <div class="q"><input id="q" type="search" placeholder="Search startups, people, sectors" aria-label="Search"></div>
+  <div class="who"><span id="whoName" class="note"></span><button id="logout" type="button">Sign out</button></div>
+</header>
+<main id="app"></main>
+<footer>Launchpad connects early-stage startups with angel investors, funds, co-founders and accelerators. Profiles marked “Sample” are fictional examples; profiles marked “Member” are real accounts.</footer>
+</div>
+<dialog id="dlg"><div class="dlg" id="dlgb"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ---------- Reference data ---------- */
+const IND=['Fintech','Edtech','Healthtech','Agritech','AI/SaaS','E-commerce','Logistics','Climate','Proptech','Marketplace'];
+const STG=[['idea','Idea'],['mvp','MVP'],['preseed','Pre-seed'],['seed','Seed'],['seriesA','Series A']];
+const SL=Object.fromEntries(STG);
+const ROLE={tech:'Engineering / CTO',biz:'Business / CEO',design:'Product design',mkt:'Marketing & growth',ops:'Operations',ai:'AI / Data'};
+const NEED={cofounder:'Co-founder',investor:'Investors',mentor:'Mentors',talent:'Early hires'};
+const LOC=['Ho Chi Minh City','Hanoi','Da Nang','Can Tho','Hue','Binh Duong','Dong Thap','Remote'];
+const COMMIT={full:'Full-time',part:'Part-time'};
+const WANT={cofounder:'Wants a co-founder role',early:'Early employee',mentor:'Mentor / advisor'};
+const ITYPE=['Angel','VC','Syndicate','Accelerator'];
+const COLS=['Interested','Contacted','Meeting','Due diligence','Committed'];
+
+const S0=[
+['lua','SmartRice','AI that diagnoses rice diseases from a phone photo','Agritech','mvp','Can Tho',['cofounder','investor'],['tech','ai'],150000,'1,200 farming households piloting, 87% accuracy',3,2025,64,'Farmers spot disease late and spray by guesswork, wasting 20–30% of input costs.','Photograph a leaf, get a diagnosis and dosage in five seconds, offline mode included.','Pham Thi Hanh'],
+['sono','LedgerVoice','Voice-first credit book for small shopkeepers','Fintech','preseed','Ho Chi Minh City',['investor','talent'],['mkt','tech'],300000,'8,400 shops, 31% weekly active',5,2024,88,'Shopkeepers track customer credit in paper books that get lost and are hard to collect on.','Say “Lan owes 200k” and the app records it, then sends reminders over chat.','Le Quoc Bao'],
+['medl','MedLink Clinic','Booking and electronic records for private clinics','Healthtech','seed','Hanoi',['investor','talent'],['tech','ops'],1200000,'140 paying clinics, $22k monthly recurring revenue',14,2023,71,'Private clinics run on spreadsheets and patients wait too long.','Cloud software for appointments, records, prescriptions and payments.','Ngo Duc Anh'],
+['gias','TutorAI','AI tutor for national exam prep that targets each student’s gaps','Edtech','mvp','Da Nang',['cofounder','mentor'],['biz','mkt'],100000,'3,000 students, practice scores up 1.4 points on average',2,2025,92,'Private tutoring is expensive and one-size-fits-all.','A diagnostic test, a personal study path and step-by-step explanations.','Vo Minh Tam'],
+['chuy','AlleyDrop','Pooled last-mile delivery for online shops in dense alleys','Logistics','seed','Ho Chi Minh City',['investor'],['ops'],2000000,'45,000 orders a month, growing 18% monthly',22,2023,57,'Small shops pay high fees for single deliveries into hard-to-reach alleys.','Neighbourhood pickup points and motorbike routes optimised by algorithm.','Trinh Gia Huy'],
+['xanh','GreenLoop','Trade plastic waste for reward points at corner stores','Climate','idea','Hue',['cofounder','mentor','investor'],['tech','biz'],50000,'Pilot in 2 wards, 1.8 tonnes of plastic a month',2,2026,40,'Plastic is not sorted at the source.','Scales at corner stores, points redeemable for groceries, clean plastic sold to recyclers.','Hoang Mai Linh'],
+['tro','RentEase','Rental room management with automatic billing','Proptech','preseed','Ho Chi Minh City',['investor','talent'],['mkt','design'],250000,'2,100 landlords, 26,000 rooms',6,2024,49,'Landlords calculate rent and utilities by hand and tenants pay late.','Meter readings from photos, instant invoices, QR payment.','Dang Thu Trang'],
+['bep','NightKitchen','Marketplace for home-cooked meals delivered in the neighbourhood','E-commerce','mvp','Hanoi',['cofounder','investor'],['tech','mkt'],120000,'380 home kitchens, first 9,000 orders',3,2025,76,'Great home cooks have no steady channel to sell.','Pre-orders, delivery time slots and transparent reviews.','Bui Khanh Vy'],
+['viet','CopyPilot','AI sales copy in Vietnamese for short-video shops','AI/SaaS','preseed','Remote',['investor','talent'],['ai','mkt'],400000,'$9k MRR, 1,600 paying shops',4,2024,103,'Small shops have no one to write scripts, listings or ads.','Paste a product link, get 20 video scripts and listings in your brand voice.','Nguyen Huu Phat'],
+['kho','ColdShare','Day-rental mini cold storage for farming co-ops','Agritech','idea','Dong Thap',['cofounder','investor','mentor'],['biz','ops'],80000,'Letters of intent from 6 co-ops',1,2026,33,'25–40% of fruit spoils after harvest for lack of cold storage.','Solar-powered refrigerated containers booked by the day in an app.','Lam Van Tu'],
+['tho','FixNearby','Book vetted repair technicians at fixed, upfront prices','Marketplace','mvp','Da Nang',['investor','talent'],['ops','mkt'],150000,'620 verified technicians, 4.8★ average',4,2025,38,'Calling a repair person means unknown prices and uneven quality.','Fixed prices per job and a 30-day guarantee.','Phan Thanh Son'],
+['tam','CalmCampus','Mental health support for university students','Healthtech','idea','Remote',['cofounder','mentor'],['tech','design'],60000,'Waitlist of 2,400 students',2,2026,81,'Students hesitate to seek counselling and it costs too much.','Mood journal, anonymous peer groups and student-priced sessions with professionals.','Truong Ngoc Diep'],
+['code','CodeKid','Project-based online coding classes for ages 8–15','Edtech','seed','Hanoi',['investor'],['mkt'],900000,'5,200 paying students, 72% retention',18,2022,60,'Kids learn coding through dry theory and drop out.','Build a finished game every week, coached in groups of six.','Doan Quang Minh'],
+['fact','FactoryEye','AI cameras that catch product defects on the line','AI/SaaS','seriesA','Binh Duong',['investor','talent'],['ai','tech','biz'],5000000,'32 factories, $1.1M ARR',41,2021,95,'Human visual inspection misses 5–8% of defects.','Cameras with custom-trained models that alert on the line in real time.','Ho Thanh Phong'],
+['vinh','PotWallet','Transparent shared funds for friend groups and rotating savings','Fintech','mvp','Ho Chi Minh City',['cofounder','investor'],['tech','biz'],200000,'11,000 users, 1,900 active funds',3,2025,67,'Group funds are tracked in chat threads and cause disputes.','A shared wallet where every expense has a receipt and a vote.','Chau Bao Ngoc'],
+['mai','RoofPower','Rooftop solar on instalments for small businesses','Climate','seed','Da Nang',['investor','mentor'],['biz','ops'],1500000,'410 systems installed, 1.2% default rate',16,2023,52,'Small businesses want lower power bills but lack upfront capital.','Free installation, repaid from the electricity savings.','Vu Hai Dang']
+].map(a=>({id:a[0],name:a[1],tag:a[2],ind:a[3],stage:a[4],loc:a[5],needs:a[6],roles:a[7],ask:a[8],trac:a[9],team:a[10],year:a[11],votes:a[12],prob:a[13],sol:a[14],founder:a[15],sample:1}));
+
+const INV0=[
+['i1','Tran Minh Khoa','Angel','Former CTO of a mobile wallet; backs strong engineering teams.',['Fintech','AI/SaaS','E-commerce'],['mvp','preseed'],10000,50000,'Ho Chi Minh City',14,92],
+['i2','Green Shoots Fund','VC','Early-stage fund for agriculture and climate.',['Agritech','Climate','Logistics'],['preseed','seed'],100000,800000,'Hanoi',21,74],
+['i3','Le Ngoc Han','Angel','Physician and founder of a clinic chain; invests in digital health.',['Healthtech','Edtech'],['idea','mvp','preseed'],5000,30000,'Hanoi',9,88],
+['i4','Han River Ventures','VC','Backs B2B SaaS and platforms in central Vietnam.',['AI/SaaS','Proptech','Marketplace'],['seed','seriesA'],500000,3000000,'Da Nang',17,63],
+['i5','Angel Circle 100','Syndicate','More than 100 angels investing together, each deal led by a sector expert.',['Fintech','Edtech','E-commerce','Marketplace','Healthtech'],['mvp','preseed','seed'],25000,250000,'Remote',38,81],
+['i6','Foundry Accelerator','Accelerator','12-week program with a fixed investment for 7% equity.',IND,['idea','mvp'],20000,20000,'Ho Chi Minh City',46,95],
+['i7','Pham Duc Long','Angel','Ran a 2,000-person logistics company.',['Logistics','E-commerce','Marketplace'],['preseed','seed'],20000,100000,'Ho Chi Minh City',11,70],
+['i8','Delta Impact Fund','VC','Impact investing across the Mekong Delta.',['Agritech','Climate','Fintech'],['mvp','preseed','seed'],50000,500000,'Can Tho',12,77],
+['i9','Nguyen Thao Vy','Angel','Product leader for 12 years, strong on user growth.',['Edtech','AI/SaaS','Healthtech'],['idea','mvp'],3000,20000,'Remote',7,90],
+['i10','Bridge Capital','VC','Leads Series A rounds for revenue-generating companies.',['Fintech','AI/SaaS','Logistics','Proptech'],['seed','seriesA'],1000000,6000000,'Ho Chi Minh City',24,58],
+['i11','Do Thanh Binh','Angel','Real-estate investor moving into proptech.',['Proptech','Fintech'],['preseed','seed'],20000,150000,'Binh Duong',6,66],
+['i12','Hue Founders Network','Accelerator','Free incubation, mentors and seed grants.',['Climate','Edtech','Agritech','Healthtech'],['idea','mvp'],5000,15000,'Hue',19,93]
+].map(a=>({id:a[0],name:a[1],type:a[2],bio:a[3],inds:a[4],stages:a[5],tmin:a[6],tmax:a[7],loc:a[8],port:a[9],resp:a[10],sample:1}));
+
+const TAL0=[
+['t1','Mai Anh Tuan','tech',['React','Node.js','Flutter','AWS'],7,'full','Ho Chi Minh City',['Fintech','E-commerce'],'cofounder','Built a wallet app used by 2 million people; wants to be a CTO.'],
+['t2','Ha Phuong Nhi','mkt',['Growth','TikTok','Content','SEO'],5,'full','Hanoi',['Edtech','E-commerce','Healthtech'],'cofounder','Took two English-learning apps into the national App Store top 10.'],
+['t3','Kieu Van Dat','ai',['Python','Computer vision','PyTorch','MLOps'],6,'part','Da Nang',['Agritech','AI/SaaS'],'cofounder','Computer vision PhD student who wants to ship models to the real world.'],
+['t4','Ly Thu Ha','design',['Figma','User research','Design systems'],4,'full','Ho Chi Minh City',['Fintech','Healthtech','Proptech'],'early','Designed products for three seed-stage startups.'],
+['t5','To Quang Vinh','biz',['B2B sales','Fundraising','Negotiation'],10,'full','Hanoi',['AI/SaaS','Logistics','Healthtech'],'cofounder','Former sales director who has raised two rounds.'],
+['t6','Huynh Kim Ngan','ops',['Supply chain','Warehouse ops','Excel'],8,'full','Can Tho',['Agritech','Logistics'],'cofounder','Ran cold-chain operations for a seafood exporter.'],
+['t7','Dinh Cong Thanh','tech',['Go','Kubernetes','PostgreSQL'],9,'part','Remote',['AI/SaaS','Fintech','Climate'],'mentor','Principal engineer advising two startups on architecture.'],
+['t8','Luu Bao Tram','mkt',['Community','Events','Brand'],3,'part','Hue',['Climate','Edtech'],'early','Founded a 4,000-member sustainable living club.'],
+['t9','Cao Nhat Nam','biz',['Finance','Business models','Corporate law'],6,'full','Ho Chi Minh City',['Fintech','Proptech','Marketplace'],'cofounder','Former investment analyst who reads balance sheets and term sheets.'],
+['t10','Thai Gia Bao','tech',['Flutter','Firebase','Kotlin'],3,'full','Da Nang',['Marketplace','Edtech','E-commerce'],'early','Shipped six mobile apps; loves consumer products.'],
+['t11','Quach Hoai An','ai',['Vietnamese NLP','LLMs','Python'],5,'full','Remote',['AI/SaaS','Edtech','Fintech'],'cofounder','Trains Vietnamese language models for banking chatbots.'],
+['t12','Mac Tuyet Lan','design',['Branding','Illustration','UI'],6,'part','Hanoi',['E-commerce','Healthtech','Edtech'],'mentor','Creative director advising startups on brand.']
+].map(a=>({id:a[0],name:a[1],role:a[2],skills:a[3],exp:a[4],commit:a[5],loc:a[6],inds:a[7],want:a[8],bio:a[9],sample:1}));
+
+const PRO=[
+['p1','Foundry Spring 2027 Batch','Accelerator','2027-01-15','$20,000 for 7% equity, 12 weeks, Demo Day in front of 60 investors',['idea','mvp'],IND],
+['p2','Mekong Digital Farming Challenge','Competition','2026-12-20','$15,000 non-dilutive first prize and a pilot with farming co-ops',['idea','mvp','preseed'],['Agritech','Climate']],
+['p3','December Angel Pitch Night','Pitch night','2026-12-12','8 startups, five minutes each in front of an angel group',['mvp','preseed'],IND],
+['p4','Urban Climate Program','Accelerator','2027-02-28','1:1 mentoring, $10,000 cloud credits, seed funding up to $50,000',['idea','mvp','preseed'],['Climate','Proptech','Logistics']],
+['p5','Workshop: the 10-slide pitch deck','Workshop','2026-12-09','Two hours online with live deck reviews for five teams',['idea','mvp','preseed'],IND],
+['p6','Co-founder Matching Day','Meetup','2026-12-17','15-minute speed meetings matched on complementary skills',['idea','mvp'],IND],
+['p7','Digital Health Academy','Accelerator','2027-03-10','Medical regulatory support and introductions to 30 pilot hospitals',['mvp','preseed','seed'],['Healthtech']]
+].map(a=>({id:a[0],name:a[1],type:a[2],date:a[3],ben:a[4],stages:a[5],inds:a[6]}));
+const CHECK=[['deck','A 10–12 slide pitch deck','Problem, solution, market, model, traction, team, the ask'],['mvp','An MVP real people can use','Even a no-code build or a landing page with sign-ups'],['users','100 users or 10 paying customers','Your first proof of traction'],['team','A founding team with complementary skills','At least one builder and one seller'],['metric','Weekly metrics','Growth, retention, customer acquisition cost'],['fin','An 18-month financial model','Cash flow, runway, how the money will be used'],['legal','A company and a shareholders’ agreement','Equity split, 4-year vesting, 1-year cliff'],['data','A data room for due diligence','Contracts, reports, IP, cap table']];
+
+/* ---------- API: real server, or an in-browser stand-in for preview ---------- */
+let PREVIEW=false;
+async function api(method,path,body){
+  if(body===undefined&&method!=='GET'&&method!=='DELETE')body={};
+  if(PREVIEW)return mock(method,path,body);
+  const r=await fetch(path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin'});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(j.error||'Request failed');e.status=r.status;e.data=j;throw e}
+  return j}
+const MK='launchpad.preview.v1';
+const mload=()=>{try{return JSON.parse(localStorage.getItem(MK))||{users:[],codes:{},sid:null,votes:[],msgs:[]}}catch(e){return{users:[],codes:{},sid:null,votes:[],msgs:[]}}};
+const mput=d=>{try{localStorage.setItem(MK,JSON.stringify(d))}catch(e){}};
+async function phash(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256);return btoa(String.fromCharCode(...new Uint8Array(b)))}
+async function mock(method,path,b){const d=mload(),fail=(s,e,x)=>{const er=new Error(e);er.status=s;er.data={error:e,...x};throw er};
+  const email=String(b?.email||'').trim().toLowerCase(),U=d.users.find(u=>u.email===email),me=d.users.find(u=>u.id===d.sid);
+  const code=(u,p)=>{const c=String(Math.floor(Math.random()*1e6)).padStart(6,'0');d.codes[u.id+p]={c,exp:Date.now()+9e5,n:0};return c};
+  const use=(u,p,c)=>{const r=d.codes[u.id+p];if(!r||r.exp<Date.now()||r.n>=5)fail(400,'This code has expired. Request a new one.');if(r.c!==String(c||'').trim()){r.n++;mput(d);fail(400,'That code is not right.')}delete d.codes[u.id+p]};
+  const out=u=>({id:'u:'+u.id,email:u.email,name:u.name,profile:u.profile,state:u.state});
+  const need=()=>{if(!me)fail(401,'Please sign in.');return me};
+  let r;
+  switch(path.startsWith('/api/votes/')?'POST /api/votes/:id':method+' '+path){
+  case 'POST /api/auth/register':{if(!b.name?.trim())fail(400,'Enter your name.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))fail(400,'Enter a valid email address.');if((b.password||'').length<8)fail(400,'Password must be at least 8 characters.');
+    if(U&&U.verified)fail(409,'An account with this email already exists. Sign in instead.');
+    const u=U||{id:d.users.length+1,email,created:Date.now(),state:{}};Object.assign(u,{name:b.name.trim(),salt:crypto.randomUUID(),verified:false,profile:{role:b.role}});u.pass=await phash(b.password,u.salt);if(!U)d.users.push(u);
+    r={ok:true,email,devCode:code(u,'v')};break}
+  case 'POST /api/auth/resend':r={ok:true,devCode:U&&!U.verified?code(U,'v'):undefined};break;
+  case 'POST /api/auth/verify':if(!U)fail(400,'That code is not right.');if(U.verified)fail(400,'This email is already verified. Sign in.');use(U,'v',b.code);U.verified=true;d.sid=U.id;r={user:out(U)};break;
+  case 'POST /api/auth/login':if(!U||await phash(b.password||'',U.salt)!==U.pass)fail(401,'Email or password is incorrect.');if(!U.verified){const c=code(U,'v');mput(d);fail(403,'Verify your email first. We sent you a code.',{needVerify:true,email,devCode:c})}d.sid=U.id;r={user:out(U)};break;
+  case 'POST /api/auth/logout':d.sid=null;r={ok:true};break;
+  case 'POST /api/auth/forgot':r={ok:true,devCode:U&&U.verified?code(U,'r'):undefined};break;
+  case 'POST /api/auth/reset':if((b.password||'').length<8)fail(400,'Password must be at least 8 characters.');if(!U)fail(400,'That code is not right.');use(U,'r',b.code);U.salt=crypto.randomUUID();U.pass=await phash(b.password,U.salt);d.sid=U.id;r={user:out(U)};break;
+  case 'GET /api/me':r={user:out(need())};break;
+  case 'PUT /api/me/profile':need().profile=b.profile;me.name=b.name||me.name;r={ok:true};break;
+  case 'PUT /api/me/state':need().state=b.state;r={ok:true};break;
+  case 'DELETE /api/me':need();d.users=d.users.filter(u=>u!==me);d.sid=null;r={ok:true};break;
+  case 'GET /api/directory':{need();const v={};d.votes.forEach(x=>v[x.i]=(v[x.i]||0)+1);r={members:d.users.filter(u=>u.verified&&u.profile.public!==false).map(u=>({id:'u:'+u.id,name:u.name,created:u.created,profile:u.profile})),votes:v,mine:d.votes.filter(x=>x.u===me.id).map(x=>x.i)};break}
+  case 'POST /api/votes/:id':{need();const i=decodeURIComponent(path.split('/').pop()),k=d.votes.findIndex(x=>x.u===me.id&&x.i===i);if(k>=0)d.votes.splice(k,1);else d.votes.push({u:me.id,i});r={on:k<0,n:d.votes.filter(x=>x.i===i).length};break}
+  case 'GET /api/messages':need();r={messages:d.msgs.filter(m=>m.f===me.id||m.to==='u:'+me.id).map(m=>({id:m.id,mine:m.f===me.id,other:m.f===me.id?m.to:'u:'+m.f,otherName:m.f===me.id?null:d.users.find(u=>u.id===m.f)?.name,text:m.text,at:m.at,delivered:m.del,read:m.read}))};break;
+  case 'POST /api/messages':{need();if(!b.text?.trim())fail(400,'Write a message first.');const t=/^u:(\d+)$/.exec(b.to),del=!!(t&&d.users.some(u=>u.id===+t[1]&&u.verified));d.msgs.push({id:d.msgs.length+1,f:me.id,to:b.to,text:b.text.trim(),at:Date.now(),del,read:false});r={ok:true,delivered:del};break}
+  case 'POST /api/messages/read':need();d.msgs.forEach(m=>{if(m.to==='u:'+me.id&&'u:'+m.f===b.with)m.read=true});r={ok:true};break;
+  default:fail(404,'Not found')}
+  mput(d);return structuredClone(r)}
+
+/* ---------- Helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>{n=+n||0;return n<1000?'$'+n:n>=1e6?'$'+(n/1e6).toFixed(n%1e6?1:0)+'M':'$'+Math.round(n/1000)+'k'};
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const av=n=>`<span class="av" style="background:hsl(${hue(n)} 55% 42%)" aria-hidden="true">${esc((String(n).trim().split(/\s+/).pop()||'?')[0].toUpperCase())}</span>`;
+const days=d=>{const [y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
+const sidx=s=>STG.findIndex(x=>x[0]===s);
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+const opt=(arr,v,all)=>(all?`<option value="">${all}</option>`:'')+arr.map(a=>{const[k,l]=Array.isArray(a)?a:[a,a];return `<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`}).join('');
+const badge=o=>o.sample?'<span class="chip">Sample</span>':'<span class="chip mem">Member</span>';
+
+/* ---------- Session state ---------- */
+const PDEF={role:'founder',loc:'Ho Chi Minh City',inds:['Fintech'],public:true,
+  st:{name:'',tag:'',ind:'Fintech',stage:'mvp',roles:['tech'],needs:['cofounder','investor'],ask:150000,team:1,trac:'',prob:'',sol:''},
+  inv:{type:'Angel',bio:'',stages:['mvp','preseed'],tmin:10000,tmax:50000,port:0},
+  tal:{role:'tech',skills:'',commit:'full',want:'cofounder',exp:3,bio:''}};
+let ME=null,P=null,ST=null,DIR={members:[],votes:{},mine:[]},MSG=[];
+const setUser=u=>{ME=u;const p=u.profile||{};P={...structuredClone(PDEF),...p,st:{...PDEF.st,...p.st},inv:{...PDEF.inv,...p.inv},tal:{...PDEF.tal,...p.tal}};if(!P.st.name)P.st.name=u.name+'’s startup';ST={saved:{},pipe:[],checks:{},...(u.state||{})}};
+let stT;const saveState=()=>{clearTimeout(stT);stT=setTimeout(()=>api('PUT','/api/me/state',{state:ST}).catch(e=>toast(e.message)),500)};
+let pfT;const saveProfile=()=>{clearTimeout(pfT);pfT=setTimeout(()=>api('PUT','/api/me/profile',{profile:P,name:ME.name}).then(()=>{const s=$('pfs');if(s)s.textContent='Saved at '+new Date().toLocaleTimeString([], {timeStyle:'short'})+'.';loadDir()}).catch(e=>toast(e.message)),500)};
+
+/* Directory = sample profiles + real members */
+let SS=[],INV=[],TAL=[];
+function buildDir(){const me=ME&&ME.id,m=DIR.members.filter(x=>x.id!==me);
+  SS=[...m.filter(x=>x.profile.role==='founder'&&x.profile.st?.name).map(x=>{const s={...PDEF.st,...x.profile.st};return{id:x.id,name:s.name,tag:s.tag||'New on Launchpad',ind:s.ind,stage:s.stage,loc:x.profile.loc,needs:s.needs||[],roles:s.roles||[],ask:+s.ask||0,trac:s.trac||'Just joined',team:+s.team||1,year:new Date(x.created).getFullYear(),votes:0,prob:s.prob,sol:s.sol,founder:x.name}}),...S0];
+  INV=[...m.filter(x=>x.profile.role==='investor').map(x=>{const i={...PDEF.inv,...x.profile.inv};return{id:x.id,name:x.name,type:i.type,bio:i.bio||'Investor on Launchpad',inds:x.profile.inds||[],stages:i.stages||[],tmin:+i.tmin||0,tmax:+i.tmax||0,loc:x.profile.loc,port:+i.port||0,resp:null}}),...INV0];
+  TAL=[...m.filter(x=>x.profile.role==='talent').map(x=>{const t={...PDEF.tal,...x.profile.tal};return{id:x.id,name:x.name,role:t.role,skills:String(t.skills||'').split(',').map(s=>s.trim()).filter(Boolean),exp:+t.exp||0,commit:t.commit,loc:x.profile.loc,inds:x.profile.inds||[],want:t.want,bio:t.bio||'Looking for a team on Launchpad'}}),...TAL0]}
+const allS=()=>SS;
+const byId=id=>SS.find(s=>s.id===id)||INV.find(i=>i.id===id)||TAL.find(t=>t.id===id);
+const votes=s=>(s.votes||0)+(DIR.votes[s.id]||0);
+const voted=id=>DIR.mine.includes(id);
+async function loadDir(){try{DIR=await api('GET','/api/directory');buildDir();if(!$('shell').hidden&&!document.activeElement?.closest?.('#pf,.send'))render()}catch(e){if(e.status===401)gate('signin')}}
+async function loadMsgs(){try{const r=await api('GET','/api/messages');const ch=JSON.stringify(r.messages)!==JSON.stringify(MSG);MSG=r.messages;if(ch&&!$('shell').hidden){if(location.hash==='#inbox'&&!document.activeElement?.closest?.('.send'))render();else navBadges()}}catch(e){}}
+
+/* ---------- Matching ---------- */
+function mInv(inv,s){let p=0,w=[];
+  if(inv.inds.includes(s.ind)){p+=40;w.push('Invests in '+s.ind)}
+  if(inv.stages.includes(s.stage)){p+=25;w.push('Invests at '+SL[s.stage]+' stage')}
+  else if(inv.stages.some(x=>Math.abs(sidx(x)-sidx(s.stage))===1)){p+=10;w.push('Close to a preferred stage')}
+  const a=+s.ask||0;
+  if(a>=inv.tmin&&a<=Math.max(inv.tmax,1)*5){p+=20;w.push('Your '+usd(a)+' raise fits a '+usd(inv.tmin)+(inv.tmax>inv.tmin?'–'+usd(inv.tmax):'')+' cheque')}
+  else if(a<inv.tmin)p+=5;
+  if(inv.loc===s.loc||inv.loc==='Remote'||s.loc==='Remote'){p+=10;w.push('Same city or remote-friendly')}
+  if((inv.resp||0)>=85){p+=5;w.push('Replies quickly ('+inv.resp+'%)')}
+  return{s:Math.min(100,p),why:w}}
+function mTal(t,s){let p=0,w=[];
+  if(s.roles.includes(t.role)){p+=45;w.push('Startup needs '+ROLE[t.role])}
+  if(t.inds.includes(s.ind)){p+=20;w.push('Interested in '+s.ind)}
+  if((t.want==='cofounder'&&s.needs.includes('cofounder'))||(t.want==='early'&&s.needs.includes('talent'))||(t.want==='mentor'&&s.needs.includes('mentor'))){p+=20;w.push('Both want: '+WANT[t.want].toLowerCase())}
+  if(t.loc===s.loc||t.loc==='Remote'||s.loc==='Remote'){p+=10;w.push('Same city or remote-friendly')}
+  if(t.commit==='full'&&sidx(s.stage)<=1){p+=5;w.push('Available full-time')}
+  return{s:Math.min(100,p),why:w}}
+const myS=()=>({id:ME.id,...P.st,ask:+P.st.ask||0,loc:P.loc});
+const myInv=()=>({inds:P.inds,stages:P.inv.stages,tmin:+P.inv.tmin,tmax:+P.inv.tmax,loc:P.loc,resp:0});
+const myTal=()=>({role:P.tal.role,inds:P.inds,want:P.tal.want,loc:P.loc,commit:P.tal.commit});
+function matches(){const r=P.role;
+  if(r==='founder'){const s=myS();return{a:INV.map(i=>({o:i,k:'i',...mInv(i,s)})).sort((x,y)=>y.s-x.s),b:TAL.map(t=>({o:t,k:'t',...mTal(t,s)})).sort((x,y)=>y.s-x.s)}}
+  const f=r==='investor'?(s=>mInv(myInv(),s)):(s=>mTal(myTal(),s));
+  return{a:allS().map(s=>({o:s,k:'s',...f(s)})).sort((x,y)=>y.s-x.s),b:[]}}
+const ready=()=>Math.round(CHECK.filter(c=>ST.checks[c[0]]).length/CHECK.length*100);
+
+/* ---------- Cards ---------- */
+function rowOf(m,right){const o=m.o,sub=m.k==='i'?o.type+' · '+usd(o.tmin)+(o.tmax>o.tmin?'–'+usd(o.tmax):''):m.k==='t'?ROLE[o.role]+' · '+o.loc:o.ind+' · '+SL[o.stage];
+  return `<div class="row">${av(o.name)}<div class="t"><b><a href="#" data-open="${esc(o.id)}">${esc(o.name)}</a></b><span>${esc(sub)}</span></div><span class="sc">${right??m.s+'%'}</span></div>`}
+const why=m=>m&&m.why.length?`<ul class="why">${m.why.slice(0,3).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:'';
+function sCard(s,m){const v=voted(s.id),id=esc(s.id);
+  return `<article class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3><a href="#" data-open="${id}">${esc(s.name)}</a></h3>${m?`<span class="sc">${m.s}%</span>`:''}</div>
+  <div class="tg">${esc(s.tag)}</div>
+  <div><span class="chip s">${SL[s.stage]||''}</span><span class="chip">${esc(s.ind)}</span><span class="chip">${esc(s.loc)}</span>${badge(s)}</div>
+  <div class="meta">Looking for: ${s.needs.map(n=>NEED[n]).join(', ')||'not set'}${s.ask?' · Raising '+usd(s.ask):''}</div>
+  <div class="meta">${esc(s.trac)}</div>${why(m)}
+  <div class="acts"><button class="vote${v?' on':''}" data-vote="${id}" aria-pressed="${v}" aria-label="Upvote ${esc(s.name)}">▲ ${votes(s)}</button><button class="btn ghost sm" data-save="${id}">${ST.saved[s.id]?'Saved':'Save'}</button><button class="btn sm" data-msg="${id}">Contact</button>${P.role==='investor'?`<button class="btn ghost sm" data-pipe="${id}">+ Deal flow</button>`:''}</div></article>`}
+function iCard(i,m){const id=esc(i.id);return `<article class="card"><div style="display:flex;gap:12px;align-items:center">${av(i.name)}<div style="flex:1"><h3><a href="#" data-open="${id}">${esc(i.name)}</a></h3><div class="meta">${esc(i.type)} · ${esc(i.loc)}</div></div>${m?`<span class="sc">${m.s}%</span>`:''}</div>
+  <div class="tg">${esc(i.bio)}</div>
+  <div>${i.stages.map(x=>`<span class="chip s">${SL[x]}</span>`).join('')}${badge(i)}</div>
+  <div>${(i.inds.length>6?['All sectors']:i.inds).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+  <div class="meta">Cheque ${usd(i.tmin)}${i.tmax>i.tmin?'–'+usd(i.tmax):''}${i.port?' · '+i.port+' investments':''}${i.resp?' · replies to '+i.resp+'%':''}</div>${why(m)}
+  <div class="acts"><button class="btn sm" data-msg="${id}">Request intro</button>${P.role!=='investor'?`<button class="btn ghost sm" data-pipe="${id}">+ Fundraising</button>`:''}<button class="btn ghost sm" data-save="${id}">${ST.saved[i.id]?'Saved':'Save'}</button></div></article>`}
+function tCard(t,m){const id=esc(t.id);return `<article class="card"><div style="display:flex;gap:12px;align-items:center">${av(t.name)}<div style="flex:1"><h3><a href="#" data-open="${id}">${esc(t.name)}</a></h3><div class="meta">${ROLE[t.role]} · ${t.exp} yrs</div></div>${m?`<span class="sc">${m.s}%</span>`:''}</div>
+  <div class="tg">${esc(t.bio)}</div>
+  <div>${t.skills.map(x=>`<span class="chip a">${esc(x)}</span>`).join('')}${badge(t)}</div>
+  <div class="meta">${WANT[t.want]} · ${COMMIT[t.commit]} · ${esc(t.loc)} · into ${esc(t.inds.join(', '))}</div>${why(m)}
+  <div class="acts"><button class="btn sm" data-msg="${id}">Say hello</button><button class="btn ghost sm" data-save="${id}">${ST.saved[t.id]?'Saved':'Save'}</button></div></article>`}
+
+/* ---------- Views ---------- */
+const F={startups:{ind:'',stage:'',need:'',loc:'',sort:'hot'},investors:{ind:'',stage:'',type:'',sort:''},cofounders:{role:'',commit:'',loc:'',want:''}};
+let Q='';
+const qm=(...xs)=>!Q||xs.join(' ').toLowerCase().includes(Q);
+const V={};
+V.home=()=>{const M=matches(),r=P.role,cnt=STG.map(([k])=>allS().filter(x=>x.stage===k).length);
+  const up=PRO.filter(p=>days(p.date)>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+  return `<div class="head"><div><h1>Welcome, ${esc(ME.name.split(' ')[0])}</h1><p>${allS().length} startups, ${INV.length} investors and ${TAL.length} people looking for a team. Click a step to see the startups at that stage.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${r==='founder'?'<a class="btn acc" href="#profile">Edit your startup</a>':''}<a class="btn ghost" href="#match">See your matches</a></div></div>
+  <div class="fig" id="ladder" data-c="${cnt.join(',')}" data-me="${r==='founder'?sidx(P.st.stage):-1}"><svg role="img" aria-label="Startups by stage: ${STG.map((x,i)=>x[1]+' '+cnt[i]).join(', ')}"></svg></div>
+  <div class="cols">
+  <section class="panel"><h3>${r==='founder'?'Best-fit investors':'Startups that fit you best'}</h3>${M.a.slice(0,5).map(m=>rowOf(m)).join('')}<a href="#match" class="note">All matches and why →</a></section>
+  <section class="panel">${r==='founder'?`<h3>Potential teammates</h3>${M.b.slice(0,5).map(m=>rowOf(m)).join('')}<a href="#cofounders" class="note">Browse co-founders →</a>`:`<h3>Most upvoted startups</h3>${allS().slice().sort((a,b)=>votes(b)-votes(a)).slice(0,5).map(x=>rowOf({o:x,k:'s'},'▲ '+votes(x))).join('')}`}</section>
+  <section class="panel"><h3>Deadlines coming up</h3>${up.map(p=>`<div class="row"><div class="t"><b>${esc(p.name)}</b><span>${p.type} · ${days(p.date)} days left</span></div></div>`).join('')}
+  ${r==='founder'?`<h3 style="margin-top:18px">Fundraising readiness</h3><div class="prog"><span class="big">${ready()}%</span><div class="meter"><i style="width:${ready()}%"></i></div></div><a href="#profile" class="note">Finish the checklist →</a>`:''}</section></div>`};
+
+V.startups=()=>{const f=F.startups,r=P.role,me=r==='investor'?myInv():r==='talent'?myTal():null;
+  let L=allS().filter(s=>(!f.ind||s.ind===f.ind)&&(!f.stage||s.stage===f.stage)&&(!f.need||s.needs.includes(f.need))&&(!f.loc||s.loc===f.loc)&&qm(s.name,s.tag,s.ind,s.loc,s.trac,s.founder)).map(s=>({s,m:me?(r==='investor'?mInv(me,s):mTal(me,s)):null}));
+  L.sort(f.sort==='new'?(a,b)=>b.s.year-a.s.year:f.sort==='match'&&me?(a,b)=>b.m.s-a.m.s:(a,b)=>votes(b.s)-votes(a.s));
+  return `<div class="head"><div><h2>Early-stage startups</h2><p>Filter by sector, stage and what they need. Upvote the ideas you want to see move up.</p></div>${r==='founder'?'<a class="btn acc" href="#profile">List your startup</a>':''}</div>
+  <div class="filters" data-f="startups"><select id="f-s-ind" data-k="ind" aria-label="Sector">${opt(IND,f.ind,'All sectors')}</select><select id="f-s-stage" data-k="stage" aria-label="Stage">${opt(STG,f.stage,'All stages')}</select><select id="f-s-need" data-k="need" aria-label="Looking for">${opt(Object.entries(NEED),f.need,'Looking for anything')}</select><select id="f-s-loc" data-k="loc" aria-label="Location">${opt(LOC,f.loc,'Anywhere')}</select><select id="f-s-sort" data-k="sort" aria-label="Sort">${opt([['hot','Most upvoted'],['new','Newest'],...(me?[['match','Best fit for me']]:[])],f.sort)}</select></div>
+  <p class="note">${L.length} results${Q?' for “'+esc(Q)+'”':''}</p>${L.length?`<div class="grid">${L.map(x=>sCard(x.s,x.m)).join('')}</div>`:'<div class="empty">No startups match these filters. Try removing one.</div>'}`};
+
+V.investors=()=>{const f=F.investors,fo=P.role==='founder',s=fo?myS():null,sort=f.sort||(fo?'match':'resp');
+  let L=INV.filter(i=>(!f.ind||i.inds.includes(f.ind))&&(!f.stage||i.stages.includes(f.stage))&&(!f.type||i.type===f.type)&&qm(i.name,i.bio,i.type,i.inds.join(' '))).map(i=>({i,m:fo?mInv(i,s):null}));
+  L.sort(sort==='match'&&fo?(a,b)=>b.m.s-a.m.s:sort==='resp'?(a,b)=>(b.i.resp||0)-(a.i.resp||0):(a,b)=>b.i.tmax-a.i.tmax);
+  return `<div class="head"><div><h2>Angels, funds and accelerators</h2><p>${fo?'Fit is scored on sector, stage, raise size and location for '+esc(P.st.name)+'.':'Everyone investing through Launchpad.'}</p></div></div>
+  <div class="filters" data-f="investors"><select id="f-i-ind" data-k="ind" aria-label="Sector">${opt(IND,f.ind,'All sectors')}</select><select id="f-i-stage" data-k="stage" aria-label="Stage">${opt(STG,f.stage,'All stages')}</select><select id="f-i-type" data-k="type" aria-label="Type">${opt(ITYPE,f.type,'All types')}</select><select id="f-i-sort" data-k="sort" aria-label="Sort">${opt([...(fo?[['match','Best fit']]:[]),['resp','Fastest to reply'],['size','Largest cheque']],sort)}</select></div>
+  ${L.length?`<div class="grid">${L.map(x=>iCard(x.i,x.m)).join('')}</div>`:'<div class="empty">No investors match these filters.</div>'}`};
+
+V.cofounders=()=>{const f=F.cofounders,fo=P.role==='founder',s=fo?myS():null;
+  let L=TAL.filter(t=>(!f.role||t.role===f.role)&&(!f.commit||t.commit===f.commit)&&(!f.loc||t.loc===f.loc)&&(!f.want||t.want===f.want)&&qm(t.name,t.bio,t.skills.join(' '),ROLE[t.role])).map(t=>({t,m:fo?mTal(t,s):null}));
+  if(fo)L.sort((a,b)=>b.m.s-a.m.s);
+  return `<div class="head"><div><h2>Find co-founders and teammates</h2><p>People whose skills complement yours rise to the top. ${fo?'Your startup needs: '+(P.st.roles.map(r=>ROLE[r]).join(', ')||'nothing set yet')+'.':''}</p></div>${P.role!=='talent'?'':'<a class="btn ghost" href="#profile">Edit your profile</a>'}</div>
+  <div class="filters" data-f="cofounders"><select id="f-c-role" data-k="role" aria-label="Role">${opt(Object.entries(ROLE),f.role,'All roles')}</select><select id="f-c-want" data-k="want" aria-label="Looking for">${opt(Object.entries(WANT),f.want,'Any goal')}</select><select id="f-c-commit" data-k="commit" aria-label="Commitment">${opt(Object.entries(COMMIT),f.commit,'Any commitment')}</select><select id="f-c-loc" data-k="loc" aria-label="Location">${opt(LOC,f.loc,'Anywhere')}</select></div>
+  ${L.length?`<div class="grid">${L.map(x=>tCard(x.t,x.m)).join('')}</div>`:'<div class="empty">Nobody matches these filters yet.</div>'}`};
+
+V.match=()=>{const M=matches(),r=P.role,top=M.a.filter(m=>m.s>=50);
+  return `<div class="head"><div><h2>${r==='founder'?'Matches for '+esc(P.st.name):r==='investor'?'Deal flow that fits your thesis':'Startups that need your skills'}</h2><p>Scores from 0 to 100 weigh sector, stage, cheque size, skills needed, goals and location. Each match shows why; change your <a href="#profile">profile</a> and they update.</p></div><span class="note">I am: <b>${{founder:'a founder',investor:'an investor',talent:'looking to join a startup'}[r]}</b></span></div>
+  <h3 style="margin:8px 0 12px">${r==='founder'?'Investors':'Startups'} with a 50%+ fit (${top.length})</h3>
+  <div class="grid">${M.a.slice(0,9).map(m=>m.k==='i'?iCard(m.o,m):sCard(m.o,m)).join('')}</div>
+  ${r==='founder'?`<h3 style="margin:28px 0 12px">Co-founders and early hires</h3><div class="grid">${M.b.slice(0,6).map(m=>tCard(m.o,m)).join('')}</div>`:''}`};
+
+V.pipeline=()=>{const inv=P.role==='investor',items=ST.pipe.map(p=>({...p,o:byId(p.id)})).filter(p=>p.o);
+  const goal=+P.st.ask||0,done=items.filter(p=>p.c===4).reduce((a,p)=>a+(+p.amt||0),0),soft=items.filter(p=>p.c>=2&&p.c<4).reduce((a,p)=>a+(+p.amt||0),0),pct=goal?Math.min(100,Math.round(done/goal*100)):0;
+  return `<div class="head"><div><h2>${inv?'Your deal flow':'Fundraising pipeline'}</h2><p>Drag cards between columns or use the arrows. Enter the expected amount to track the round.</p></div></div>
+  ${inv?'':`<div class="panel" style="margin-bottom:18px"><div class="prog"><span class="big">${usd(done)}</span><div><div class="meter" style="height:14px"><i style="width:${pct}%"></i></div><p class="note">${pct}% of your ${usd(goal)} round committed · another ${usd(soft)} in meetings or due diligence</p></div></div></div>`}
+  ${items.length?`<div class="kan">${COLS.map((c,ci)=>{const its=items.filter(p=>p.c===ci);return `<div class="kcol" data-col="${ci}"><h3><span>${c}</span><span class="note">${its.length}</span></h3>${its.map(p=>{const id=esc(p.id);return `<div class="kc" draggable="true" data-card="${id}"><b><a href="#" data-open="${id}">${esc(p.o.name)}</a></b><div class="note">${esc(p.o.type||p.o.ind||'')}</div><input type="number" min="0" step="1000" value="${+p.amt||0}" data-amt="${id}" aria-label="Expected amount from ${esc(p.o.name)}"><div class="mv"><button data-mv="${id}" data-d="-1" aria-label="Move back"${ci===0?' disabled':''}>←</button><button data-msg="${id}" aria-label="Message">✉</button><button data-rm="${id}" aria-label="Remove">✕</button><button data-mv="${id}" data-d="1" aria-label="Move forward"${ci===4?' disabled':''}>→</button></div></div>`}).join('')}</div>`}).join('')}</div>`:`<div class="empty">Nothing here yet. Go to <a href="#${inv?'startups':'investors'}">${inv?'Startups':'Investors'}</a> and press “+ ${inv?'Deal flow':'Fundraising'}”.</div>`}`};
+
+V.programs=()=>{const s=myS(),L=PRO.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  return `<div class="head"><div><h2>Accelerators, competitions and events</h2><p>Nearest deadline first. “Good fit” appears when your stage and sector qualify.</p></div></div>
+  ${L.map(p=>{const d=days(p.date),[,m,dd]=p.date.split('-'),mon=new Date(2000,+m-1,1).toLocaleString('en',{month:'short'}),fit=P.role==='founder'&&p.stages.includes(s.stage)&&p.inds.includes(s.ind);
+  return `<div class="ev"><div class="d">${+dd} ${mon}<small>${d<0?'Closed':d===0?'Today':d+' days left'}</small></div><div><h3>${esc(p.name)}</h3><p class="note">${p.type} · ${p.stages.map(x=>SL[x]).join(', ')} · ${p.inds.length>6?'All sectors':p.inds.join(', ')}</p><p>${esc(p.ben)}</p>${fit?'<span class="chip a">Good fit</span>':''}</div><button class="btn ${ST.saved[p.id]?'ghost':''} sm" data-save="${p.id}"${d<0?' disabled':''}>${ST.saved[p.id]?'Interested ✓':'Mark interested'}</button></div>`}).join('')}`};
+
+let cur=null;
+const threads=()=>{const t={};for(const m of MSG)(t[m.other]=t[m.other]||[]).push(m);return t};
+const tName=(id,ms)=>byId(id)?.name||ms.find(m=>m.otherName)?.otherName||'Member';
+const unread=()=>MSG.filter(m=>!m.mine&&!m.read).length;
+V.inbox=()=>{const T=threads(),ids=Object.keys(T).sort((a,b)=>T[b].at(-1).at-T[a].at(-1).at);
+  if(!cur||!T[cur])cur=ids[0];
+  if(cur&&T[cur].some(m=>!m.mine&&!m.read)){api('POST','/api/messages/read',{with:cur}).then(loadMsgs);T[cur].forEach(m=>m.read=true)}
+  const o=cur&&byId(cur),nm=cur&&tName(cur,T[cur]);
+  return `<div class="head"><div><h2>Inbox</h2><p class="note">Messages to members are delivered to their Launchpad inbox. Sample profiles are fictional, so messages to them are saved but not delivered.</p></div></div>
+  ${ids.length?`<div class="inbox"><div>${ids.map(id=>{const n=T[id].filter(m=>!m.mine&&!m.read).length;return `<button class="th${id===cur?' on':''}" data-th="${esc(id)}"><b>${esc(tName(id,T[id]))}</b>${n?`<span class="n">${n}</span>`:''}<span>${esc(T[id].at(-1).text)}</span></button>`}).join('')}</div>
+  <div class="chat"><div style="padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center">${av(nm)}<b>${o?`<a href="#" data-open="${esc(cur)}">${esc(nm)}</a>`:esc(nm)}</b>${o?badge(o):''}</div><div class="msgs" id="msgs">${T[cur].map(m=>`<div class="m${m.mine?' me':''}">${esc(m.text)}<small>${new Date(m.at).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}${m.mine?' · '+(m.delivered?'delivered':'not delivered (sample profile)'):''}</small></div>`).join('')}</div>
+  <form class="send" id="sendf"><textarea id="sendt" rows="2" placeholder="Write a message" aria-label="Message"></textarea><button class="btn acc">Send</button></form></div></div>`:'<div class="empty">No conversations yet. Press “Contact”, “Request intro” or “Say hello” on any card.</div>'}`};
+
+V.profile=()=>{const r=P.role,ck=(name,arr,sel)=>`<div class="ck">${arr.map(a=>{const[k,l]=Array.isArray(a)?a:[a,a];return `<label><input type="checkbox" name="${name}" value="${esc(k)}"${sel.includes(k)?' checked':''}>${esc(l)}</label>`}).join('')}</div>`;
+  return `<div class="head"><div><h2>Your profile</h2><p>Your profile drives every match on Launchpad. Changes save automatically.</p></div><span class="note">Signed in as ${esc(ME.email)}</span></div>
+  <div class="split"><form class="f panel" id="pf">
+  <label>I am<select id="p-role" name="role">${opt([['founder','A founder building a startup'],['investor','An angel investor or fund'],['talent','Someone who wants to join a startup']],r)}</select></label>
+  <div class="two"><label>Name<input id="p-name" name="name" value="${esc(ME.name)}" maxlength="80"></label><label>Location<select id="p-loc" name="loc">${opt(LOC,P.loc)}</select></label></div>
+  <div><b style="font-size:15px">Sectors you care about</b>${ck('inds',IND,P.inds)}</div>
+  <label class="inl"><input type="checkbox" id="p-pub" name="public"${P.public!==false?' checked':''}> Show my profile in the Launchpad directory</label>
+  ${r==='founder'?`<h3>Your startup</h3><div class="two"><label>Startup name<input id="p-sn" name="sn" value="${esc(P.st.name)}" maxlength="60"></label><label>Main sector<select id="p-si" name="si">${opt(IND,P.st.ind)}</select></label></div>
+  <label>One-line pitch<input id="p-st" name="stag" value="${esc(P.st.tag)}" maxlength="120" placeholder="What you build and for whom"></label>
+  <div class="two"><label>Stage<select id="p-ss" name="ss">${opt(STG,P.st.stage)}</select></label><label>Raising (USD, 0 if not raising)<input id="p-sa" name="sa" type="number" min="0" step="1000" value="${+P.st.ask}"></label></div>
+  <div class="two"><label>Team size<input id="p-tm" name="tm" type="number" min="1" value="${+P.st.team||1}"></label><label>Traction<input id="p-tr2" name="trac" value="${esc(P.st.trac)}" maxlength="140" placeholder="e.g. 300 beta users, 20 paying"></label></div>
+  <label>Problem<textarea id="p-pr" name="prob" rows="2" maxlength="400">${esc(P.st.prob)}</textarea></label><label>Solution<textarea id="p-so" name="sol" rows="2" maxlength="400">${esc(P.st.sol)}</textarea></label>
+  <div><b style="font-size:15px">Roles you need</b>${ck('roles',Object.entries(ROLE),P.st.roles)}</div>
+  <div><b style="font-size:15px">Looking for</b>${ck('needs',Object.entries(NEED),P.st.needs)}</div>`:''}
+  ${r==='investor'?`<h3>Investment thesis</h3><div class="two"><label>Investor type<select id="p-it" name="itype">${opt(ITYPE,P.inv.type)}</select></label><label>Past investments<input id="p-ip" name="iport" type="number" min="0" value="${+P.inv.port||0}"></label></div>
+  <label>Short bio<textarea id="p-ib" name="ibio" rows="2" maxlength="300">${esc(P.inv.bio)}</textarea></label>
+  <div><b style="font-size:15px">Stages</b>${ck('istages',STG,P.inv.stages)}</div><div class="two"><label>Minimum cheque (USD)<input id="p-tmin" name="tmin" type="number" min="0" step="1000" value="${+P.inv.tmin}"></label><label>Maximum cheque (USD)<input id="p-tmax" name="tmax" type="number" min="0" step="1000" value="${+P.inv.tmax}"></label></div>`:''}
+  ${r==='talent'?`<h3>Your skills</h3><div class="two"><label>Main role<select id="p-tr" name="tr">${opt(Object.entries(ROLE),P.tal.role)}</select></label><label>Commitment<select id="p-tc" name="tc">${opt(Object.entries(COMMIT),P.tal.commit)}</select></label></div><div class="two"><label>Skills (comma separated)<input id="p-ts" name="ts" value="${esc(P.tal.skills)}"></label><label>Years of experience<input id="p-te" name="te" type="number" min="0" value="${+P.tal.exp||0}"></label></div><label>I want<select id="p-tw" name="tw">${opt(Object.entries(WANT),P.tal.want)}</select></label><label>Short bio<textarea id="p-tb" name="tbio" rows="2" maxlength="300">${esc(P.tal.bio)}</textarea></label>`:''}
+  <p class="note" id="pfs">All changes saved.</p></form>
+  <div><div class="panel">${r==='founder'?`<h3>Fundraising readiness</h3><div class="prog"><span class="big" id="rd">${ready()}%</span><div class="meter"><i id="rdm" style="width:${ready()}%"></i></div></div>
+  <div class="chk">${CHECK.map(c=>`<label><input type="checkbox" data-chk="${c[0]}"${ST.checks[c[0]]?' checked':''}><span>${c[1]}<small>${c[2]}</small></span></label>`).join('')}</div>`:`<h3>Saved</h3>${Object.keys(ST.saved).filter(k=>ST.saved[k]&&byId(k)).map(k=>{const o=byId(k);return rowOf({o,k:o.tmin!=null?'i':o.role?'t':'s'},'')}).join('')||'<p class="note">Nothing saved yet.</p>'}`}</div>
+  <div class="panel" style="margin-top:16px"><h3>Account</h3><p class="note">${esc(ME.email)} · verified</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" type="button" id="logout2">Sign out</button><button class="btn ghost sm" type="button" id="delacc">Delete account</button></div></div></div></div>`};
+
+/* ---------- Dialogs ---------- */
+const dlg=$('dlg');
+function show(h){$('dlgb').innerHTML=`<button class="x" data-close aria-label="Close">×</button>`+h;if(!dlg.open)dlg.showModal()}
+function open(id){const o=byId(id);if(!o)return;let h='';
+  if(o.stage){h=`<h2>${esc(o.name)}</h2><p class="tg">${esc(o.tag)}</p><div><span class="chip s">${SL[o.stage]}</span><span class="chip">${esc(o.ind)}</span><span class="chip">${esc(o.loc)}</span>${badge(o)}</div>
+   <dl><dt>Problem</dt><dd>${esc(o.prob||'Not described yet')}</dd><dt>Solution</dt><dd>${esc(o.sol||'Not described yet')}</dd><dt>Traction</dt><dd>${esc(o.trac||'None yet')}</dd><dt>Founder</dt><dd>${esc(o.founder)} · team of ${o.team} · since ${o.year}</dd><dt>Raising</dt><dd>${o.ask?usd(o.ask):'Not raising'}</dd><dt>Looking for</dt><dd>${o.needs.map(n=>NEED[n]).join(', ')||'Not set'}${o.roles.length?' · roles: '+o.roles.map(r=>ROLE[r]).join(', '):''}</dd></dl>`;
+   if(P.role!=='founder'){const m=P.role==='investor'?mInv(myInv(),o):mTal(myTal(),o);h+=`<p><b>${m.s}% fit for you</b></p>${why(m)}`}}
+  else if(o.tmin!=null){const m=mInv(o,myS());h=`<h2>${esc(o.name)}</h2><p class="tg">${esc(o.type)} · ${esc(o.loc)} ${badge(o)}</p><p>${esc(o.bio)}</p><dl><dt>Sectors</dt><dd>${esc(o.inds.join(', '))}</dd><dt>Stages</dt><dd>${o.stages.map(x=>SL[x]).join(', ')}</dd><dt>Cheque</dt><dd>${usd(o.tmin)}${o.tmax>o.tmin?'–'+usd(o.tmax):''}</dd>${o.port?`<dt>Portfolio</dt><dd>${o.port} investments</dd>`:''}${o.resp?`<dt>Reply rate</dt><dd>${o.resp}%</dd>`:''}</dl>${P.role==='founder'?`<p><b>${m.s}% fit for ${esc(P.st.name)}</b></p>${why(m)}`:''}`}
+  else{const m=mTal(o,myS());h=`<h2>${esc(o.name)}</h2><p class="tg">${ROLE[o.role]} · ${o.exp} years’ experience · ${esc(o.loc)} ${badge(o)}</p><p>${esc(o.bio)}</p><dl><dt>Skills</dt><dd>${esc(o.skills.join(', '))}</dd><dt>Goal</dt><dd>${WANT[o.want]} · ${COMMIT[o.commit]}</dd><dt>Interests</dt><dd>${esc(o.inds.join(', '))}</dd></dl>${P.role==='founder'?`<p><b>${m.s}% fit for ${esc(P.st.name)}</b></p>${why(m)}`:''}`}
+  const eid=esc(o.id),pipe=(o.tmin!=null&&P.role!=='investor')||(o.stage&&P.role==='investor');
+  show(h+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn acc" data-msg="${eid}">Message</button>${pipe?`<button class="btn ghost" data-pipe="${eid}">+ ${P.role==='investor'?'Deal flow':'Fundraising'}</button>`:''}<button class="btn ghost" data-save="${eid}">${ST.saved[o.id]?'Saved':'Save'}</button></div>`)}
+function compose(id){const o=byId(id);if(!o)return;const s=P.st,n=ME.name;
+  const tpl=o.tmin!=null?`Hi ${o.name}, I’m ${n}, founder of ${s.name}: ${s.tag||'a startup in '+s.ind}. We’re at ${SL[s.stage]} stage and raising ${usd(s.ask)}, which fits your focus on ${s.ind}. Could I have 20 minutes to walk you through it? Happy to send the deck if you’re interested.`
+   :o.role?`Hi ${o.name}, I’m ${n} from ${s.name} (${s.tag||s.ind}). We’re looking for ${ROLE[o.role].toLowerCase()} and your experience looks like a great fit. Coffee for 30 minutes this week?`
+   :P.role==='investor'?`Hi ${o.founder}, I’m ${n} and I’m interested in ${o.name}. Could you share your deck and latest numbers? Would a call next week work?`
+   :`Hi ${o.founder}, I’m ${n}, ${ROLE[P.tal.role].toLowerCase()}. I really like what ${o.name} is doing and would love to hear about open roles.`;
+  show(`<h2>Message ${esc(o.name)}</h2><p class="note">${o.sample?'This is a sample profile: your message will be saved in your inbox but not delivered.':'Delivered to their Launchpad inbox.'} The draft is filled in from your profile; edit it freely.</p><form class="f" id="cmpf" data-id="${esc(o.id)}"><textarea id="cmpt" rows="6" maxlength="4000">${esc(tpl)}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn acc">Send</button><button class="btn ghost" type="button" id="cpy">Copy text</button></div></form>`)}
+
+/* ---------- Ladder picture ---------- */
+function drawLadder(){const box=$('ladder');if(!box)return;const s=box.querySelector('svg'),W=box.clientWidth,H=box.clientHeight;
+  const c=box.dataset.c.split(',').map(Number),me=+box.dataset.me,n=5,top=46,bot=W<520?34:40,cw=W/n,narrow=W<520;
+  let h='';for(let i=0;i<n;i++){const hh=(H-top-bot)*(.24+.76*(i+1)/n),x=i*cw,y=H-bot-hh;
+   h+=`<g class="step" data-stage="${STG[i][0]}" tabindex="0" role="button" aria-label="${STG[i][1]}: ${c[i]} startups"><rect class="b" x="${x}" y="${y}" width="${cw+1}" height="${hh}" fill="var(--acc)" opacity="${.55+.45*(i+1)/n}"/><rect x="${x}" y="${y}" width="${cw+1}" height="3" fill="var(--bg)" opacity=".35"/>
+   <text x="${x+12}" y="${y+(narrow?40:58)}" fill="#fff" style="stroke:none;font:800 ${narrow?32:clampN(W/14,36,64)}px 'Sofia Sans Condensed',sans-serif">${c[i]}</text>
+   <text x="${x+(narrow?4:12)}" y="${H-12}" fill="var(--ink)" style="font:600 ${narrow?13:16}px 'Instrument Sans',sans-serif">${narrow?STG[i][1].replace('Series ','S.').replace('Pre-seed','Pre'):STG[i][1]}</text>${i===me?`<text x="${x+cw/2}" y="${y-12}" text-anchor="middle" fill="var(--ink)" style="font:600 ${narrow?13:15}px 'Instrument Sans',sans-serif">▼ You${narrow?'':' are here'}</text>`:''}</g>`}
+  s.innerHTML=h}
+const ladRO=new ResizeObserver(drawLadder);
+
+/* ---------- Sign-in, sign-up, verification ---------- */
+let AV={mode:'signin',email:'',dev:'',msg:'',code:''};
+function gate(mode,extra){Object.assign(AV,{mode,msg:'',dev:''},extra||{});$('gate').hidden=false;$('shell').hidden=true;stopPoll();renderGate()}
+function renderGate(){const f=$('authf'),a=AV,dev=a.dev?`<p class="dev">${PREVIEW?'Preview mode':'Development mode (no email server configured)'}: no email was sent. Your code is <b>${esc(a.dev)}</b>.</p>`:'';
+  const pw=(id,ac,lbl)=>`<label>${lbl}<span class="pw"><input id="${id}" name="password" type="password" autocomplete="${ac}" required minlength="8" maxlength="200"><button type="button" data-peek="${id}" aria-label="Show password">Show</button></span></label>`;
+  const tabs=`<div class="tabs" role="tablist"><button type="button" role="tab" data-mode="signin" class="${a.mode==='signin'?'on':''}" aria-selected="${a.mode==='signin'}">Sign in</button><button type="button" role="tab" data-mode="signup" class="${a.mode==='signup'?'on':''}" aria-selected="${a.mode==='signup'}">Create account</button></div>`;
+  const H={
+  signin:`${tabs}<h2>Welcome back</h2><label>Email<input id="a-email" name="email" type="email" autocomplete="email" required value="${esc(a.email)}"></label>${pw('a-pass','current-password','Password')}<p class="err" id="aerr" role="alert">${esc(a.msg)}</p><button class="btn acc wide">Sign in</button><button type="button" class="link" data-mode="forgot">Forgot your password?</button>`,
+  signup:`${tabs}<h2>Create your account</h2><label>Full name<input id="a-name" name="name" autocomplete="name" required maxlength="80"></label><label>Email<input id="a-email" name="email" type="email" autocomplete="email" required value="${esc(a.email)}"></label>${pw('a-pass','new-password','Password (at least 8 characters)')}
+   <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:500;font-size:15px;margin-bottom:6px">I am joining as</legend><div class="roles"><label><input type="radio" name="role" value="founder" checked>Founder<small>Building a startup</small></label><label><input type="radio" name="role" value="investor">Investor<small>Angel or fund</small></label><label><input type="radio" name="role" value="talent">Builder<small>Want to join one</small></label></div></fieldset>
+   <p class="err" id="aerr" role="alert">${esc(a.msg)}</p><button class="btn acc wide">Create account</button><p class="note">We’ll email you a 6-digit code to confirm the address belongs to you.</p>`,
+  verify:`<h2>Check your email</h2><p>We sent a 6-digit code to <b>${esc(a.email)}</b>. Enter it to activate your account. It expires in 15 minutes.</p>${dev}<label>Verification code<input id="a-code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required value="${esc(a.code)}"></label><p class="err" id="aerr" role="alert">${esc(a.msg)}</p><button class="btn acc wide">Verify email</button><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><button type="button" class="link" id="resend">Send a new code</button><button type="button" class="link" data-mode="signup">Use a different email</button></div>`,
+  forgot:`<h2>Reset your password</h2><p>Enter your account email and we’ll send a reset code.</p><label>Email<input id="a-email" name="email" type="email" autocomplete="email" required value="${esc(a.email)}"></label><p class="err" id="aerr" role="alert">${esc(a.msg)}</p><button class="btn acc wide">Send reset code</button><button type="button" class="link" data-mode="signin">Back to sign in</button>`,
+  reset:`<h2>Choose a new password</h2><p>If an account exists for <b>${esc(a.email)}</b>, we sent it a 6-digit reset code.</p>${dev}<label>Reset code<input id="a-code" name="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required value="${esc(a.code)}"></label>${pw('a-pass','new-password','New password (at least 8 characters)')}<p class="err" id="aerr" role="alert">${esc(a.msg)}</p><button class="btn acc wide">Set new password</button><button type="button" class="link" data-mode="signin">Back to sign in</button>`};
+  f.innerHTML=H[a.mode];f.dataset.mode=a.mode;(f.querySelector('input:not([value]),input[value=""]')||f.querySelector('input'))?.focus()}
+$('authf').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,fd=new FormData(f),g=k=>(fd.get(k)||'').toString(),btn=f.querySelector('.btn.acc'),err=$('aerr');
+  const em=g('email').trim();if(em)AV.email=em;
+  if(f.querySelector('[name=password]')&&g('password').length<8){err.textContent='Password must be at least 8 characters.';return}
+  if(f.querySelector('[name=email]')&&!f.querySelector('[name=email]').checkValidity()){err.textContent='Enter a valid email address.';return}
+  btn.disabled=true;err.textContent='';
+  try{const m=f.dataset.mode;
+    if(m==='signin'){const r=await api('POST','/api/auth/login',{email:em,password:g('password')});enter(r.user)}
+    if(m==='signup'){if(!g('name').trim())throw new Error('Enter your name.');const r=await api('POST','/api/auth/register',{name:g('name'),email:em,password:g('password'),role:g('role')});gate('verify',{email:r.email,dev:r.devCode||'',code:''})}
+    if(m==='verify'){const r=await api('POST','/api/auth/verify',{email:AV.email,code:g('code')});toast('Email verified. Welcome to Launchpad!');enter(r.user)}
+    if(m==='forgot'){const r=await api('POST','/api/auth/forgot',{email:em});gate('reset',{dev:r.devCode||'',code:''})}
+    if(m==='reset'){const r=await api('POST','/api/auth/reset',{email:AV.email,code:g('code'),password:g('password')});toast('Password updated');enter(r.user)}
+  }catch(x){if(x.data?.needVerify){gate('verify',{email:x.data.email,dev:x.data.devCode||'',msg:x.message});return}err.textContent=x.message;btn.disabled=false}});
+$('authf').addEventListener('click',async e=>{const t=e.target;
+  if(t.dataset.mode){const em=$('a-email')?.value.trim();if(em)AV.email=em;gate(t.dataset.mode)}
+  if(t.dataset.peek){const i=$(t.dataset.peek);i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'Show':'Hide'}
+  if(t.id==='resend'){t.disabled=true;try{const r=await api('POST','/api/auth/resend',{email:AV.email});AV.dev=r.devCode||AV.dev;renderGate();toast('New code sent')}catch(x){$('aerr').textContent=x.message;t.disabled=false}}});
+
+/* ---------- App shell ---------- */
+let poll=null;const stopPoll=()=>{clearInterval(poll);poll=null};
+async function enter(user){setUser(user);history.replaceState(null,'',location.pathname+(location.hash||'#home'));
+  $('gate').hidden=true;$('shell').hidden=false;$('whoName').textContent=ME.name;
+  await Promise.all([loadDir(),loadMsgs()]);render();stopPoll();poll=setInterval(()=>{loadMsgs()},15000)}
+function navBadges(){const n=unread(),ia=document.querySelector('#nav a[href="#inbox"]');ia.innerHTML='Inbox'+(n?`<span class="n">${n}</span>`:'');
+  document.querySelector('#nav a[href="#pipeline"]').textContent=P.role==='investor'?'Deal flow':'Fundraising'}
+function render(){if(!ME)return;const r=location.hash.slice(1)||'home',v=V[r]?r:'home';
+  $('app').innerHTML=V[v]();
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));navBadges();
+  const lad=$('ladder');ladRO.disconnect();if(lad)ladRO.observe(lad);
+  const ms=$('msgs');if(ms)ms.scrollTop=ms.scrollHeight}
+addEventListener('hashchange',()=>{if(ME&&!$('shell').hidden){render();scrollTo(0,0)}});
+async function logout(){stopPoll();try{await api('POST','/api/auth/logout',{})}catch(e){}ME=null;MSG=[];gate('signin')}
+
+document.addEventListener('click',async e=>{if($('shell').hidden)return;const t=e.target.closest('[data-open],[data-vote],[data-save],[data-msg],[data-pipe],[data-mv],[data-rm],[data-th],[data-close],.step,#logout,#logout2,#delacc,#cpy,#delyes');if(!t)return;const ds=t.dataset;
+  if(ds.open!=null){e.preventDefault();open(ds.open);return}
+  if(ds.close!=null){dlg.close();return}
+  if(t.id==='logout'||t.id==='logout2'){logout();return}
+  if(t.id==='delacc'){show(`<h2>Delete your account?</h2><p>Your profile, votes and messages will be removed permanently. This cannot be undone.</p><div style="display:flex;gap:8px;margin-top:14px"><button class="btn acc" id="delyes">Delete my account</button><button class="btn ghost" data-close>Cancel</button></div>`);return}
+  if(t.id==='delyes'){try{await api('DELETE','/api/me');dlg.close();ME=null;toast('Account deleted');gate('signup')}catch(x){toast(x.message)}return}
+  if(t.id==='cpy'){navigator.clipboard?.writeText($('cmpt').value).then(()=>toast('Copied'),()=>toast('Your browser blocked copying'));return}
+  if(ds.vote){try{const r=await api('POST','/api/votes/'+encodeURIComponent(ds.vote));DIR.mine=r.on?[...DIR.mine,ds.vote]:DIR.mine.filter(x=>x!==ds.vote);DIR.votes[ds.vote]=r.n;render()}catch(x){toast(x.message)}return}
+  if(ds.save){ST.saved[ds.save]=!ST.saved[ds.save];saveState();toast(ST.saved[ds.save]?'Saved':'Removed from saved');if(dlg.open)open(ds.save);render();return}
+  if(ds.msg){compose(ds.msg);return}
+  if(ds.pipe){if(!ST.pipe.some(p=>p.id===ds.pipe)){const o=byId(ds.pipe);ST.pipe.push({id:ds.pipe,c:0,amt:o.tmin||o.ask||0});saveState();toast('Added to '+(P.role==='investor'?'deal flow':'fundraising'));render()}else toast('Already in your pipeline');return}
+  if(ds.mv){const p=ST.pipe.find(p=>p.id===ds.mv);p.c=clampN(p.c+ +ds.d,0,4);saveState();render();return}
+  if(ds.rm){ST.pipe=ST.pipe.filter(p=>p.id!==ds.rm);saveState();render();return}
+  if(ds.th){cur=ds.th;render();return}
+  if(t.classList.contains('step')){F.startups.stage=ds.stage;location.hash='startups';return}});
+document.addEventListener('keydown',e=>{const t=e.target.closest?.('.step');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+document.addEventListener('change',e=>{const t=e.target;if($('shell').hidden)return;
+  const fw=t.closest('[data-f]');if(fw){F[fw.dataset.f][t.dataset.k]=t.value;render();return}
+  if(t.dataset.chk){ST.checks[t.dataset.chk]=t.checked;saveState();$('rd').textContent=ready()+'%';$('rdm').style.width=ready()+'%';return}
+  if(t.dataset.amt){const p=ST.pipe.find(p=>p.id===t.dataset.amt);p.amt=Math.max(0,+t.value||0);saveState();render();return}
+  if(t.closest('#pf'))readProfile(t.name==='role')});
+document.addEventListener('input',e=>{if($('shell').hidden)return;
+  if(e.target.id==='q'){Q=e.target.value.trim().toLowerCase();const r=location.hash.slice(1);if(!['startups','investors','cofounders'].includes(r))location.hash='startups';else render();$('q').focus()}
+  else if(e.target.closest('#pf')&&e.target.type!=='checkbox'&&e.target.tagName!=='SELECT')readProfile(false)});
+function readProfile(rerender){const f=$('pf');if(!f)return;const fd=new FormData(f),g=k=>fd.get(k);
+  P.role=g('role');ME.name=(g('name')||'').trim()||ME.name;$('whoName').textContent=ME.name;P.loc=g('loc');P.inds=fd.getAll('inds');P.public=!!g('public');
+  if(f.querySelector('[name=sn]')){Object.assign(P.st,{name:g('sn'),ind:g('si'),tag:g('stag'),stage:g('ss'),ask:Math.max(0,+g('sa')||0),team:Math.max(1,+g('tm')||1),trac:g('trac'),prob:g('prob'),sol:g('sol'),roles:fd.getAll('roles'),needs:fd.getAll('needs')});if(P.st.ind&&!P.inds.includes(P.st.ind))P.inds.push(P.st.ind)}
+  if(f.querySelector('[name=tmin]')){P.inv.type=g('itype');P.inv.port=Math.max(0,+g('iport')||0);P.inv.bio=g('ibio');P.inv.stages=fd.getAll('istages');P.inv.tmin=Math.max(0,+g('tmin')||0);P.inv.tmax=Math.max(P.inv.tmin,+g('tmax')||0)}
+  if(f.querySelector('[name=tr]')){Object.assign(P.tal,{role:g('tr'),commit:g('tc'),skills:g('ts'),exp:Math.max(0,+g('te')||0),want:g('tw'),bio:g('tbio')})}
+  $('pfs').textContent='Saving…';saveProfile();if(rerender)render()}
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id==='authf')return;e.preventDefault();
+  const send=async(to,text)=>{const r=await api('POST','/api/messages',{to,text});await loadMsgs();return r};
+  try{
+  if(f.id==='cmpf'){const t=$('cmpt').value.trim();if(!t)return;const r=await send(f.dataset.id,t);cur=f.dataset.id;dlg.close();toast(r.delivered?'Message delivered':'Saved to your inbox (sample profile, not delivered)');if(location.hash==='#inbox')render();else location.hash='inbox'}
+  if(f.id==='sendf'){const t=$('sendt').value.trim();if(!t||!cur)return;f.querySelector('button').disabled=true;await send(cur,t);render()}
+  }catch(x){toast(x.message);f.querySelector('button')&&(f.querySelector('button').disabled=false)}});
+let drag=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-card]');if(c){drag=c.dataset.card;e.dataTransfer.setData('text/plain',drag)}});
+document.addEventListener('dragover',e=>{const c=e.target.closest?.('[data-col]');if(c&&drag){e.preventDefault();c.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const c=e.target.closest?.('[data-col]');if(c)c.classList.remove('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest?.('[data-col]');if(c&&drag){e.preventDefault();const p=ST.pipe.find(p=>p.id===drag);if(p){p.c=+c.dataset.col;saveState();render()}drag=null}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- Boot ---------- */
+(async()=>{
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);const r=await fetch('/api/health',{signal:ctl.signal});PREVIEW=!(r.ok&&(await r.json()).ok)}catch(e){PREVIEW=true}
+  $('preview').hidden=!PREVIEW;
+  const qs=new URLSearchParams(location.search),em=qs.get('email'),code=qs.get('code');
+  if(em&&code&&qs.get('verify')){history.replaceState(null,'',location.pathname);gate('verify',{email:em,code});try{const r=await api('POST','/api/auth/verify',{email:em,code});toast('Email verified. Welcome to Launchpad!');return enter(r.user)}catch(x){AV.msg=x.message;renderGate();return}}
+  if(em&&code&&qs.get('reset')){history.replaceState(null,'',location.pathname);return gate('reset',{email:em,code})}
+  try{const r=await api('GET','/api/me');enter(r.user)}catch(e){gate('signin')}
+})();
+}
+</script>
+</body>
+</html>
