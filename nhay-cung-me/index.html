@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0a2e">
+<title>Nhảy Cùng Mẹ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and festive: a dance-floor night out, but calm and safe for a recovering shoulder
+   IDEA a bar dance floor at night: disco ball, spotlights, a dancer on stage leading the routine
+   PICTURE the stage: an animated dancer whose affected arm never passes the set limit, lit on every beat
+   COLOUR fixed night palette: plum ground, hot pink lead, gold accent, mint for "safe"
+   TYPE Be Vietnam Pro 900 for titles (full Vietnamese diacritics), Be Vietnam Pro for text
+   LAYOUT phone first: one column, big buttons, bottom tab bar; stage fills the player screen */
+:root{color-scheme:dark;--bg:#2a0a2e;--bg2:#1c0620;--panel:#3a1340;--line:#5a2a60;--ink:#fff4fb;--mute:#e2bfdc;--pink:#ff4f9a;--gold:#ffc93c;--mint:#5ef0c3;--red:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:900;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,8vw,44px)}
+h2{font-size:24px;margin-bottom:12px}
+h3{font-size:19px}
+p{margin:.3em 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 110px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:max(8px,env(safe-area-inset-top))}
+.sub{color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0}
+.hero{background:linear-gradient(160deg,#ff4f9a 0%,#b8236e 60%,#6d1458 100%);border:0;color:#fff}
+.hero .sub{color:#ffe1ef}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 22px;border-radius:999px;border:0;background:var(--gold);color:#2a0a2e;font-weight:800;font-size:18px}
+.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.sm{min-height:44px;padding:8px 16px;font-size:16px}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.sess{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;text-align:left;width:100%}
+.sess:hover{border-color:var(--pink)}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:2px 10px;border-radius:999px;background:#ffffff18;color:var(--mute);margin-right:6px;white-space:nowrap}
+.tag.g{background:#5ef0c322;color:var(--mint)}
+.tag.y{background:#ffc93c22;color:var(--gold)}
+.tag.r{background:#ff6b5e22;color:#ffb0a8}
+.meter{height:12px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--mint);border-radius:9px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tab{background:none;border:0;padding:10px 2px 12px;min-height:62px;font-size:14px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab svg{width:26px;height:26px}
+.tab[aria-current=true]{color:var(--gold)}
+section[hidden]{display:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.day{border-radius:14px;padding:8px 2px;background:#ffffff10;font-size:14px}
+.day b{display:block;font-size:18px}
+.day.done{background:var(--mint);color:#1c0620}
+.day.today{outline:2px solid var(--gold)}
+.plan li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.plan li .t{font-weight:900;font-size:20px;white-space:nowrap}
+ul.plan{list-style:none;margin:0;padding:0}
+.pain{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;padding:5px 0}
+.pain .bar{position:relative;height:14px;background:#ffffff14;border-radius:8px}
+.pain .bar i{position:absolute;top:0;height:14px;border-radius:8px}
+.pain .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{border:2px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+label.f{display:block;margin:14px 0 6px;font-weight:600}
+input[type=text],input[type=number],input[type=time],select,textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg2)}
+input[type=range]{width:100%;accent-color:var(--pink);height:36px}
+.warn{background:#ff6b5e22;border:1px solid #ff6b5e66;border-radius:16px;padding:12px 14px;margin:10px 0}
+.ok{background:#5ef0c31a;border:1px solid #5ef0c355;border-radius:16px;padding:12px 14px;margin:10px 0}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{padding:12px 15px;border-radius:18px;max-width:88%;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px}
+.sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--bg);border-radius:26px 26px 0 0;width:100%;max-width:720px;max-height:92%;overflow:auto;padding:22px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+/* player */
+#player{position:fixed;inset:0;z-index:30;background:#12030f;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#player[hidden]{display:none}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 6px}
+.stage{position:relative;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.move{position:absolute;left:16px;right:16px;top:10px;text-align:center;pointer-events:none}
+.move h2{font-size:clamp(28px,7vw,44px);margin:0;text-shadow:0 2px 12px #000}
+.move p{margin:4px 0 0;color:#ffe1ef;font-size:17px;text-shadow:0 1px 6px #000}
+.counts{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.counts span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#ffffff1c}
+.counts span.on{background:var(--gold);color:#2a0a2e;transform:scale(1.15)}
+.armbadge{position:absolute;left:12px;bottom:12px;background:#000a;border-radius:14px;padding:8px 12px;font-size:15px}
+.armbadge.bad{background:var(--red);color:#fff}
+#cam{position:absolute;right:12px;bottom:12px;width:min(32vw,170px);border-radius:14px;transform:scaleX(-1);border:2px solid var(--mint)}
+#cam[hidden]{display:none}
+.pbot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#1c0620}
+.prog{height:8px;border-radius:6px;background:#ffffff1f;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:var(--pink);width:0}
+.pctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pctl .btn{font-size:16px;padding:10px 8px;white-space:nowrap}
+.les{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;text-align:left;width:100%}
+.les .th{aspect-ratio:16/10;border-radius:12px;background:linear-gradient(135deg,#ff4f9a,#6d1458);display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;text-align:center;padding:4px}
+.les .bd{font-size:15px;color:var(--mute)}
+#lp{position:fixed;inset:0;z-index:31;background:#12030f;display:grid;grid-template-rows:auto minmax(0,1.2fr) minmax(0,1fr) auto}
+#lp[hidden]{display:none}
+.vbox{position:relative;background:#000;overflow:hidden}
+.vbox iframe,.vbox video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vbox.mir iframe,.vbox.mir video{transform:scaleX(-1)}
+.me{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 12px;min-height:0}
+.mecam{position:relative;border-radius:16px;overflow:hidden;background:#000;min-height:0}
+.mecam video,.mecam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.score{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.big{font-size:clamp(40px,12vw,64px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.fb{font-weight:800;font-size:18px;color:var(--gold)}
+.fb.bad{color:var(--red)}
+.sm4{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.lctl{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px calc(12px + env(safe-area-inset-bottom));background:#1c0620}
+.lctl .btn{min-height:46px;font-size:15px;padding:8px 14px}
+.amp{font-size:15px;background:#ffc93c1a;border:1px solid #ffc93c55;border-radius:14px;padding:8px 12px}
+#pScore{position:absolute;right:12px;top:150px;background:#000a;border-radius:14px;padding:6px 12px;text-align:center}
+#pScore[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.counts span.on{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><p class="sub" id="hello">Chào buổi sáng</p><h1 id="title">Nhảy Cùng Mẹ</h1></div>
+  <button class="btn alt sm" id="openSet" aria-label="Cài đặt">Cài đặt</button>
+</header>
+
+<section id="v-home">
+  <div class="card hero">
+    <p class="sub" id="todayLbl"></p>
+    <h2 id="todayTitle" style="font-size:28px">Buổi sáng hôm nay</h2>
+    <div id="todayList"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="startToday">Bắt đầu tập</button></div>
+  </div>
+  <div id="adapt"></div>
+  <div class="card">
+    <h3>Tuần này</h3>
+    <p class="sub" id="streak" style="margin-bottom:10px"></p>
+    <div class="week" id="week"></div>
+  </div>
+  <div class="card">
+    <h3>Mức đau vai trước và sau mỗi buổi</h3>
+    <p class="sub">Vạch hồng là trước khi tập, vạch vàng là sau khi tập (0 = không đau, 10 = rất đau).</p>
+    <div id="painList" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h3>Luật an toàn cho vai đảo ngược</h3>
+    <ul style="margin:8px 0 0;padding-left:20px">
+      <li>Tay bên mổ chỉ nâng tới giới hạn bác sĩ cho (đang đặt <b id="limTxt">60°</b>). App tự giữ tay của biên đạo dưới mức này.</li>
+      <li>Không đưa tay bên mổ ra sau lưng (như gãi lưng, cài áo sau), không chống tay đứng dậy, không xách vật nặng hơn 1 kg bên đó.</li>
+      <li>Không giật mạnh, không xoay tay đột ngột. Nhảy chủ yếu bằng chân, hông và tay bên khỏe.</li>
+      <li>Dừng ngay và gọi bác sĩ nếu: đau nhói đột ngột, nghe "lục cục" như vai trật ra, sưng nóng đỏ vết mổ, sốt, tê tay. Cấp cứu: <b>115</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="v-dance" hidden>
+  <h2 style="margin-top:18px">Học với giáo viên thật</h2>
+  <p class="sub">Mẹ xem giáo viên thật trên YouTube và nhảy theo. Camera AI nhìn mẹ để chấm điểm nhịp, biên độ và độ an toàn của tay bên mổ. Dưới mỗi bài có ghi chú biên độ riêng cho vai của mẹ.</p>
+  <div id="webNote"></div>
+  <div class="card">
+    <label class="f" for="ytUrl" style="margin-top:0">Dán link YouTube bài nhảy khác</label>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="ytUrl" placeholder="https://www.youtube.com/watch?v=..."><button class="btn sm" id="ytAdd">Thêm</button></div>
+    <label class="f" for="tFile">Hoặc chọn video giáo viên quay sẵn (AI so từng động tác)</label>
+    <input type="file" id="tFile" accept="video/*">
+    <p class="sub" style="font-size:15px">Nhờ cô giáo nhảy hoặc con cháu quay một bài đã chỉnh cho vai của mẹ. Với video trong máy, AI so được từng tư thế của giáo viên với tư thế của mẹ để chấm điểm chính xác hơn.</p>
+  </div>
+  <div class="grid" id="lesList"></div>
+  <h2 style="margin-top:26px">Biên đạo AI nhảy mẫu</h2>
+  <p class="sub">Biên đạo AI đếm nhịp, đọc tên động tác và nhảy mẫu. Nhạc remix kiểu bar sàn do app tự phát, hoặc chọn bài remix mẹ thích trong máy. Bật camera thì AI chấm điểm từng động tác.</p>
+  <div class="grid" id="danceList" style="margin-top:12px"></div>
+</section>
+
+<section id="v-muscle" hidden>
+  <h2 style="margin-top:18px">Tập cơ cho khỏe</h2>
+  <p class="sub">Chân, mông, lưng và thăng bằng làm chính. Bài cho vai chỉ ở mức nhẹ, và bài nâng tay chủ động chỉ mở khi bác sĩ / kỹ thuật viên phục hồi chức năng đã cho phép.</p>
+  <div class="grid" id="muscleList" style="margin-top:12px"></div>
+</section>
+
+<section id="v-plan" hidden>
+  <h2 style="margin-top:18px">Lịch tập buổi sáng</h2>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><p class="sub">Giờ tập mỗi sáng</p><p style="font-size:30px;font-weight:900" id="planTime">06:30</p></div>
+      <button class="btn sm" id="ics">Thêm nhắc lịch vào điện thoại</button>
+    </div>
+    <p class="sub" id="icsMsg"></p>
+  </div>
+  <ul class="plan card" id="planList"></ul>
+  <div class="card">
+    <h3>Tiến độ 4 tuần</h3>
+    <ul style="margin:8px 0 0;padding-left:20px">
+      <li><b>Tuần 1:</b> tốc độ 85%, ưu tiên Khởi động sàn và Buổi sáng nhẹ.</li>
+      <li><b>Tuần 2:</b> tốc độ 90%, thêm Remix nhẹ nhàng.</li>
+      <li><b>Tuần 3:</b> tốc độ 95%, tập cơ chân 3 buổi/tuần.</li>
+      <li><b>Tuần 4:</b> tốc độ 100%, thử Bar sàn cực cháy nếu đau sau tập không quá 3/10.</li>
+    </ul>
+    <p class="sub" style="margin-top:8px">Chỉ lên tuần sau khi tuần này tập xong mà vai không đau thêm. Đau tăng thì quay lại tuần trước.</p>
+  </div>
+</section>
+
+<section id="v-coach" hidden>
+  <h2 style="margin-top:18px">Huấn luyện viên AI</h2>
+  <p class="sub">HLV AI xem nhật ký tập và mức đau của mẹ để góp ý. HLV không thay bác sĩ: mọi giới hạn vận động vẫn theo bác sĩ điều trị.</p>
+  <div class="row" id="quick" style="margin:12px 0"></div>
+  <div class="chat card" id="chat"></div>
+  <form id="ask" class="row" style="flex-wrap:nowrap">
+    <textarea id="q" rows="2" placeholder="Hỏi HLV, ví dụ: Hôm nay vai hơi mỏi, nên tập bài nào?"></textarea>
+    <button class="btn pink" id="askBtn">Gửi</button>
+  </form>
+  <p class="sub" id="aiNote"></p>
+</section>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="tab" data-v="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hôm nay</button>
+  <button class="tab" data-v="dance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M10 18V5l11-2v13"/></svg>Nhảy</button>
+  <button class="tab" data-v="muscle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>Tập cơ</button>
+  <button class="tab" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lịch</button>
+  <button class="tab" data-v="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>HLV AI</button>
+</nav>
+
+<!-- pre-session -->
+<div class="sheet" id="pre" hidden><div class="in">
+  <h2 id="preTitle">Chuẩn bị</h2>
+  <p class="sub" id="preInfo"></p>
+  <label class="f" for="painB">Vai bên mổ đang đau mức nào? <b id="painBv">0</b>/10</label>
+  <input type="range" id="painB" min="0" max="10" value="0">
+  <div id="preWarn"></div>
+  <div id="musicBox"><label class="f">Nhạc</label>
+  <div class="row"><button class="chip" id="srcApp" aria-pressed="true">Nhạc remix của app</button><button class="chip" id="srcFile" aria-pressed="false">Bài nhạc của mẹ</button></div>
+  <div id="fileBox" hidden>
+    <label class="f" for="file">Chọn file nhạc (mp3) trong điện thoại</label>
+    <input type="file" id="file" accept="audio/*">
+    <label class="f" for="fbpm">Nhịp bài hát (BPM)</label>
+    <div class="row" style="flex-wrap:nowrap"><input type="number" id="fbpm" min="60" max="180" value="120" style="max-width:8em"><button class="btn alt sm" id="tap" type="button">Gõ theo nhịp</button></div>
+    <p class="sub">Không biết BPM? Bật bài hát lên ở máy khác rồi gõ nút "Gõ theo nhịp" 8 lần theo tiếng trống. Nhạc remix bar sàn thường 120–130.</p>
+  </div></div>
+  <label class="f">Camera AI chấm điểm</label>
+  <div class="row"><button class="chip" id="camOn" aria-pressed="false">Bật camera AI nhìn mẹ</button></div>
+  <p class="sub" id="camMsg">Dựng điện thoại cách 2–2,5 mét, thấy cả người từ đầu tới chân, phòng đủ sáng. AI chấm điểm và nhắc khi tay bên mổ nâng quá giới hạn. Hình chỉ xử lý trên máy, không gửi đi đâu.</p>
+  <div class="row" style="margin-top:18px"><button class="btn" id="go">Bắt đầu</button><button class="btn alt" data-close>Để sau</button></div>
+</div></div>
+
+<!-- post-session -->
+<div class="sheet" id="post" hidden><div class="in">
+  <h2>Xong rồi! Giỏi quá!</h2>
+  <p class="sub" id="postInfo"></p>
+  <label class="f" for="painA">Bây giờ vai đau mức nào? <b id="painAv">0</b>/10</label>
+  <input type="range" id="painA" min="0" max="10" value="0">
+  <label class="f">Mẹ thấy buổi tập thế nào?</label>
+  <div class="row" id="feel"></div>
+  <label class="f" for="note">Ghi chú (không bắt buộc)</label>
+  <input type="text" id="note" placeholder="Ví dụ: bài Lắc hông rất vui">
+  <div class="row" style="margin-top:18px"><button class="btn" id="save">Lưu buổi tập</button></div>
+  <div id="review" style="margin-top:14px"></div>
+</div></div>
+
+<!-- settings -->
+<div class="sheet" id="set" hidden><div class="in">
+  <h2>Cài đặt</h2>
+  <label class="f" for="sName">Tên gọi</label>
+  <input type="text" id="sName">
+  <label class="f">Vai đã phẫu thuật</label>
+  <div class="row"><button class="chip" data-side="P">Vai phải</button><button class="chip" data-side="T">Vai trái</button></div>
+  <label class="f" for="sLim">Góc nâng tay tối đa bên mổ: <b id="sLimV"></b></label>
+  <input type="range" id="sLim" min="20" max="120" step="5">
+  <p class="sub">Hỏi bác sĩ hoặc kỹ thuật viên phục hồi chức năng con số này. Sau u tế bào khổng lồ, phần cơ quanh vai có thể đã được cắt bỏ nhiều hơn bình thường, nên giới hạn có thể thấp hơn người khác. Đặt thấp khi chưa chắc.</p>
+  <label class="f" for="sTempo">Tốc độ nhạc: <b id="sTempoV"></b></label>
+  <input type="range" id="sTempo" min="75" max="110" step="5">
+  <label class="f" for="sVol">Âm lượng nhạc</label>
+  <input type="range" id="sVol" min="0" max="100">
+  <label class="f" for="sTime">Giờ tập buổi sáng</label>
+  <input type="time" id="sTime">
+  <label class="f">Giọng biên đạo đọc động tác</label>
+  <div class="row"><button class="chip" id="sVoice">Bật giọng đọc</button></div>
+  <label class="f">Bác sĩ / kỹ thuật viên đã cho phép tập nâng tay chủ động bên mổ?</label>
+  <div class="row"><button class="chip" id="sPhys">Đã cho phép</button></div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-close>Xong</button></div>
+</div></div>
+
+<!-- player -->
+<div id="player" hidden>
+  <div class="ptop"><div><b id="pTitle"></b><div class="sub" id="pTime" style="font-size:15px"></div></div><button class="btn alt sm" id="pStop">Kết thúc</button></div>
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMax meet" aria-label="Biên đạo đang nhảy mẫu">
+      <defs>
+        <radialGradient id="spot" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ff4f9a" stop-opacity=".55"/><stop offset="1" stop-color="#ff4f9a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="spot2" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffc93c" stop-opacity=".45"/><stop offset="1" stop-color="#ffc93c" stop-opacity="0"/></radialGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1340"/><stop offset="1" stop-color="#12030f"/></linearGradient>
+        <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6fae"/><stop offset="1" stop-color="#d81f74"/></linearGradient>
+      </defs>
+      <rect width="300" height="380" fill="#12030f"/>
+      <polygon id="beam1" points="40,0 70,0 190,350 60,350" fill="url(#spot)"/>
+      <polygon id="beam2" points="230,0 260,0 250,350 110,350" fill="url(#spot2)"/>
+      <rect y="330" width="300" height="50" fill="url(#floor)"/>
+      <g id="tiles"></g>
+      <g id="ball"><line x1="262" y1="0" x2="262" y2="16" stroke="#aaa"/><circle cx="262" cy="30" r="15" fill="#c9c3d6"/><g id="facets"></g></g>
+      <ellipse cx="150" cy="352" rx="62" ry="9" fill="#000" opacity=".45"/>
+      <g id="dancer" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path id="legL" stroke="#e9b48f" stroke-width="13"/><path id="legR" stroke="#e9b48f" stroke-width="13"/>
+        <ellipse id="shoeL" rx="11" ry="5" fill="#ffc93c"/><ellipse id="shoeR" rx="11" ry="5" fill="#ffc93c"/>
+        <g id="upper">
+          <path id="skirt" fill="url(#dress)"/>
+          <path id="torso" fill="url(#dress)"/>
+          <path id="armL" stroke="#f2c29f" stroke-width="12"/><path id="armR" stroke="#f2c29f" stroke-width="12"/>
+          <circle id="mark" r="9" fill="none" stroke="#5ef0c3" stroke-width="3"/>
+          <rect id="neck" width="12" height="16" rx="5" fill="#e9b48f"/>
+          <g id="head"><circle r="22" fill="#f2c29f"/><path d="M-23 2 C-26 -26 26 -30 23 -2 C18 -16 -12 -20 -23 2Z" fill="#2b1323"/><circle cx="16" cy="-20" r="9" fill="#2b1323"/><circle cx="-8" cy="2" r="2.2" fill="#2b1323"/><circle cx="8" cy="2" r="2.2" fill="#2b1323"/><path d="M-7 10 Q0 16 7 10" stroke="#b83a5e" stroke-width="2.5"/></g>
+        </g>
+      </g>
+    </svg>
+    <div class="move"><h2 id="mName">Chuẩn bị</h2><p id="mTip"></p><div class="counts" id="counts"></div><p id="mNext" style="font-size:15px;opacity:.85"></p></div>
+    <div class="armbadge" id="armBadge"></div>
+    <div id="pScore" hidden><div class="big" id="pScoreN" style="font-size:40px">0</div><div class="fb" id="pScoreF" style="font-size:14px"></div></div>
+    <video id="cam" playsinline muted hidden></video>
+  </div>
+  <div class="pbot">
+    <div class="prog"><i id="pProg"></i></div>
+    <div class="pctl"><button class="btn alt" id="pSlow">Chậm lại</button><button class="btn" id="pPause">Tạm dừng</button><button class="btn alt" id="pSkip">Bỏ qua</button></div>
+  </div>
+</div>
+<!-- real-teacher lesson player -->
+<div id="lp" hidden>
+  <div class="ptop"><div><b id="lTitle"></b><div class="sub" id="lInfo" style="font-size:14px"></div></div><button class="btn alt sm" id="lStop">Kết thúc</button></div>
+  <div class="vbox mir" id="vbox"><div id="yt"></div><video id="tv" playsinline hidden></video></div>
+  <div class="me">
+    <div class="mecam"><video id="lcam" playsinline muted></video><canvas id="lsk"></canvas></div>
+    <div class="score">
+      <div class="row" style="gap:8px;align-items:baseline"><span class="big" id="lScore">0</span><span class="sub">điểm</span></div>
+      <div class="fb" id="lFb">Đang bật camera...</div>
+      <div id="lSubs"></div>
+      <div class="amp" id="lAmp"></div>
+    </div>
+  </div>
+  <div class="lctl">
+    <button class="btn alt" id="lSpeed">Tốc độ 1x</button><button class="btn alt" id="lMir">Soi gương: bật</button><button class="btn alt" id="lLoop">Lặp đoạn khó</button><button class="btn alt" id="lBpm">Nhịp 120</button>
+  </div>
+</div>
+<audio id="aud" loop></audio>
+
+<script>
+{
+/* ---------- data ---------- */
+const B={aA:8,aE:20,gA:8,gE:20,hx:0,bob:0,lk:0,rk:0,lf:0,rf:0,ll:0,rl:0,sh:0,tl:0,ht:0};
+const W={aA:26,aE:100,gA:26,gE:100}; // hands on waist
+const M={
+ prep:{n:'Chuẩn bị',tip:'Đứng thẳng, thả lỏng vai, hít thở đều.',len:2,f:[{aA:10,aE:90,gA:10,gE:90},{aA:10,aE:90,gA:10,gE:90,bob:4}]},
+ nhun:{n:'Nhún gối',tip:'Gối hơi chùng theo tiếng trống, tay khép ngang eo.',len:2,f:[{aA:12,aE:95,gA:12,gE:95},{aA:14,aE:90,gA:14,gE:90,bob:12,lk:30,rk:30}]},
+ step:{n:'Bước chạm ngang',tip:'Bước sang một bên rồi chạm chân về, hông lắc nhẹ.',len:4,f:[{hx:-12,lf:-6,rf:-22,bob:6,aA:14,aE:70,gA:14,gE:110},{hx:-14,lf:-18,rf:-24,rl:8,aA:14,aE:90,gA:14,gE:90},{hx:12,lf:22,rf:6,bob:6,aA:14,aE:110,gA:14,gE:70},{hx:14,lf:24,rf:18,ll:8,aA:14,aE:90,gA:14,gE:90}]},
+ hong:{n:'Lắc hông',tip:'Tay chống nhẹ ngang eo, đưa hông trái rồi phải.',len:2,f:[{...W,hx:-16,tl:-4},{...W,hx:16,tl:4}]},
+ guot:{n:'Gót chân & vỗ tay',tip:'Đưa gót chân ra trước, vỗ tay ngang ngực (không cao hơn ngực).',len:4,f:[{lf:-14,bob:4,aA:22,aE:90,gA:22,gE:90},{aA:16,aE:125,gA:16,gE:125},{rf:14,bob:4,aA:22,aE:90,gA:22,gE:90},{aA:16,aE:125,gA:16,gE:125}]},
+ vstep:{n:'Bước chữ V',tip:'Bước chân ra trước chéo, ra, rồi về, về. Khuỷu tay đánh theo nhịp.',len:4,f:[{lf:-22,bob:4,aA:12,aE:80,gA:12,gE:110},{lf:-22,rf:22,aA:12,aE:110,gA:12,gE:80},{rf:22,bob:4,aA:12,aE:80,gA:12,gE:110},{aA:12,aE:110,gA:12,gE:80}]},
+ chi:{n:'Chỉ tay lên trời',tip:'Chỉ tay BÊN KHỎE lên cao. Tay bên mổ chống eo, không giơ.',len:4,f:[{aA:26,aE:100,gA:140,gE:5,hx:-8,bob:4},{aA:26,aE:100,gA:40,gE:85,hx:4},{aA:26,aE:100,gA:140,gE:5,hx:-8,bob:4},{aA:26,aE:100,gA:40,gE:85,hx:4}]},
+ shim:{n:'Lắc vai nhún nhảy',tip:'Lắc vai thật nhẹ, biên độ nhỏ, vui là chính.',len:2,f:[{sh:-5,tl:-3,aA:14,aE:100,gA:14,gE:100},{sh:5,tl:3,aA:14,aE:100,gA:14,gE:100,bob:5}]},
+ vine:{n:'Bước chéo đi ngang',tip:'Bước ngang, chân sau bắt chéo, bước tiếp, chụm lại. Rồi đi ngược lại.',len:8,f:[{hx:-8,lf:-14,aA:14,aE:90,gA:14,gE:90},{hx:-16,rf:-14},{hx:-24,lf:-30},{hx:-26,rf:-26,rl:8},{hx:-18,rf:14},{hx:-10,lf:-4},{hx:-2,rf:20},{hx:0,ll:8}]},
+ song:{n:'Sóng tay ngang hông',tip:'Hai cẳng tay uốn lượn như sóng, khuỷu tay sát người.',len:4,f:[{aA:16,aE:60,gA:16,gE:120,hx:-6},{aA:16,aE:90,gA:16,gE:90},{aA:16,aE:120,gA:16,gE:60,hx:6},{aA:16,aE:90,gA:16,gE:90}]},
+ march:{n:'Dậm chân tại chỗ',tip:'Nâng gối vừa phải, tay đánh nhẹ cạnh người.',len:2,f:[{ll:20,lk:40,aA:6,aE:70,gA:18,gE:60},{rl:20,rk:40,aA:14,aE:60,gA:6,gE:70}]},
+ vong:{n:'Xoay hông vòng tròn',tip:'Tay chống eo, vẽ vòng tròn bằng hông thật chậm.',len:4,f:[{...W},{...W,hx:14,bob:5},{...W,bob:9},{...W,hx:-14,bob:5}]},
+ tho:{n:'Hít thở thả lỏng',tip:'Hít vào khi tay khỏe đưa lên, thở ra khi hạ. Tay bên mổ chỉ nâng nhẹ.',len:8,f:[{gA:15,aA:8},{gA:55,aA:20},{gA:100,aA:32},{gA:120,aA:42},{gA:95,aA:34},{gA:55,aA:20},{gA:20,aA:10},{gA:10,aA:8}]},
+ co:{n:'Nghiêng cổ',tip:'Nghiêng đầu chậm sang hai bên, vai thả lỏng.',len:8,f:[{},{ht:-16},{ht:-16},{},{},{ht:16},{ht:16},{}]},
+ squat:{n:'Ngồi xổm nửa chừng',tip:'Đứng trước ghế, hạ mông như sắp ngồi rồi đứng lên. Không chống tay.',len:4,f:[{},{bob:24,lk:55,rk:55,aA:10,aE:40,gA:10,gE:40},{bob:24,lk:55,rk:55,aA:10,aE:40,gA:10,gE:40},{}],rep:1},
+ got:{n:'Nhón gót',tip:'Tay khỏe vịn lưng ghế. Nhón gót lên, giữ, hạ xuống từ từ.',len:4,f:[{gA:30,gE:20},{bob:-10,gA:30,gE:20},{bob:-10,gA:30,gE:20},{gA:30,gE:20}],rep:1},
+ dang:{n:'Dang chân sang ngang',tip:'Tay khỏe vịn ghế, đưa chân sang ngang chậm, lưng thẳng.',len:8,f:[{gA:30},{rf:30,rl:10,gA:30},{rf:30,rl:10,gA:30},{gA:30},{gA:30},{lf:-30,ll:10,gA:30},{lf:-30,ll:10,gA:30},{gA:30}],rep:2},
+ goi:{n:'Nâng gối chậm',tip:'Vịn ghế bằng tay khỏe, nâng gối lên ngang hông, giữ 1 nhịp.',len:8,f:[{gA:30},{ll:32,lk:65,gA:30},{ll:32,lk:65,gA:30},{gA:30},{gA:30},{rl:32,rk:65,gA:30},{rl:32,rk:65,gA:30},{gA:30}],rep:2},
+ bavai:{n:'Khép bả vai',tip:'Khuỷu tay sát hông, ép nhẹ hai bả vai về sau rồi thả. Không đau mới làm.',len:4,f:[{aA:8,aE:90,gA:8,gE:90},{aA:16,aE:90,gA:16,gE:90,sh:-2},{aA:16,aE:90,gA:16,gE:90,sh:-2},{aA:8,aE:90,gA:8,gE:90}],rep:1},
+ gap:{n:'Gập duỗi khuỷu tay',tip:'Cánh tay bên mổ áp sát người, gập khuỷu lên rồi duỗi xuống chậm. Chưa cầm tạ nếu chưa được phép.',len:4,f:[{aA:4,aE:5},{aA:4,aE:120},{aA:4,aE:120},{aA:4,aE:5}],rep:1},
+ nang:{n:'Nâng tay ra trước (đã được phép)',tip:'Chỉ nâng tới giới hạn đã đặt, thật chậm, khuỷu hơi cong.',len:8,f:[{aA:4,aE:10},{aA:40,aE:10},{aA:999,aE:10},{aA:999,aE:10},{aA:40,aE:10},{aA:4,aE:10},{aA:4,aE:10},{aA:4,aE:10}],rep:1,phys:1}
+};
+const S_ = [
+ {id:'khoi',k:'d',n:'Khởi động sàn',d:'Nhẹ nhàng làm nóng người, hợp cho tuần đầu.',bpm:96,en:1,lv:'Dễ',seq:[['tho',2],['nhun',4],['march',4],['hong',4],['step',4],['shim',2],['song',4],['vong',4],['nhun',2],['tho',2]],r:2},
+ {id:'nhe',k:'d',n:'Remix nhẹ nhàng',d:'Nhạc remix vui tai, bước chân và lắc hông là chính.',bpm:108,en:2,lv:'Vừa',seq:[['nhun',2],['step',4],['hong',4],['guot',4],['vstep',4],['song',4],['chi',4],['vong',4],['vine',4],['step',4],['shim',4],['chi',4],['nhun',4]],r:2,end:[['tho',2]]},
+ {id:'bar',k:'d',n:'Bar sàn cực cháy',d:'Nhạc dồn trống, có đoạn "drop" như ở bar. Tay bên mổ vẫn thấp.',bpm:122,en:3,lv:'Khi đã quen',seq:[['nhun',4],['step',4],['chi',4],['hong',4],['vstep',4],['guot',4],['shim',4],['vine',4],['song',4],['chi',4],['vong',4],['march',4]],r:2,end:[['nhun',2],['tho',4]]},
+ {id:'tha',k:'d',n:'Thả lỏng cuối ngày',d:'Nhịp chậm, hít thở, xoay hông, giãn cổ.',bpm:88,en:1,lv:'Dễ',seq:[['tho',4],['co',4],['vong',4],['song',4],['nhun',4],['tho',4]],r:2},
+ {id:'sang',k:'m',n:'Buổi sáng 12 phút',d:'Thở, cổ, dậm chân, ngồi xổm, nhón gót, bả vai. Mỗi sáng một lần.',bpm:92,en:1,lv:'Mỗi ngày',seq:[['tho',4],['co',4],['march',8],['vong',4],['squat',8],['got',8],['bavai',6],['nhun',6],['march',8],['tho',4]],r:2},
+ {id:'chan',k:'m',n:'Chân & mông chắc khỏe',d:'Cơ chân khỏe giúp nhảy bền, đứng vững, đỡ phải dùng tay chống.',bpm:92,en:1,lv:'Vừa',seq:[['march',4],['squat',8],['got',8],['dang',8],['goi',8],['squat',8],['got',6],['tho',4]],r:2},
+ {id:'lung',k:'m',n:'Lưng, bả vai & tay nhẹ',d:'Bài nhẹ cho vai bên mổ ở mức an toàn: bả vai, khuỷu tay, thăng bằng.',bpm:88,en:1,lv:'Nhẹ',seq:[['co',4],['bavai',8],['gap',8],['nhun',4],['nang',6],['bavai',4],['tho',4]],r:2}
+];
+const SS={};S_.forEach(s=>SS[s.id]=s);
+const PLAN={1:['sang','khoi'],2:['sang','nhe'],3:['sang','chan'],4:['sang','nhe'],5:['sang','lung'],6:['sang','bar'],0:['sang','tha']};
+const DN=['CN','T2','T3','T4','T5','T6','T7'];
+const FEEL=['Mệt quá','Hơi mệt','Vừa sức','Vui khỏe','Tuyệt vời'];
+
+/* ---------- state ---------- */
+let st={set:{name:'Mẹ',side:'P',lim:60,tempo:90,vol:70,time:'06:30',voice:true,phys:false},log:[],chat:[],up:0};
+try{const j=JSON.parse(localStorage.getItem('ncm')||'null');if(j&&j.set)st=Object.assign(st,j);}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let db=null,uid=null,tts=null,sample=null,dl=null;
+function save(){st.up=Date.now();try{localStorage.setItem('ncm',JSON.stringify(st))}catch(e){}
+ if(db&&uid)db.collection('data/users/'+uid).doc('state').set({json:JSON.stringify(st)}).catch(()=>{});}
+
+/* ---------- voice ---------- */
+function speak(t){if(!st.set.voice)return;
+ if(tts){tts.speak(t,{language:'vi',voice:'airy'}).catch(()=>fallbackSpeak(t));return;}fallbackSpeak(t);}
+function fallbackSpeak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- views ---------- */
+function show(v){document.querySelectorAll('section[id^=v-]').forEach(s=>s.hidden=s.id!=='v-'+v);
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v));window.scrollTo(0,0);}
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.v)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.sheet').hidden=true;render();});
+
+function durMin(s){return Math.round(totalCounts(s)*60/(s.bpm*st.set.tempo/100)/60);}
+function totalCounts(s){return 8+segs(s).reduce((a,x)=>a+x[1]*8,0);}
+function segs(s){let a=[];for(let i=0;i<s.r;i++)a=a.concat(s.seq);a=a.concat(s.end||[]);
+ return a.map(x=>(M[x[0]].phys&&!st.set.phys)?['bavai',x[1]]:x);}
+function sessCard(s){return `<button class="sess" data-s="${s.id}"><h3>${esc(s.n)}</h3><span>${esc(s.d)}</span><span><span class="tag">${durMin(s)} phút</span><span class="tag ${s.en>2?'y':'g'}">${esc(s.lv)}</span><span class="tag">${Math.round(s.bpm*st.set.tempo/100)} BPM</span></span></button>`;}
+function lastAdvice(){const L=st.log.slice(-3);if(!L.length)return null;const l=L[L.length-1];
+ if(l.pa>=5||l.pa-l.pb>=2)return{c:'warn',t:`Buổi gần nhất vai đau ${l.pa}/10${l.pa>l.pb?` (tăng ${l.pa-l.pb} điểm)`:''}. Hôm nay chỉ tập Buổi sáng hoặc Thả lỏng, giảm tốc độ nhạc. Nếu đau kéo dài quá 2 giờ sau tập hoặc đau ban đêm, hãy báo bác sĩ.`};
+ if(L.length===3&&L.every(x=>x.pa<=2&&x.pa<=x.pb+0)&&st.set.tempo<100)return{c:'ok',t:`3 buổi gần đây vai không đau thêm. Có thể tăng tốc độ nhạc lên ${st.set.tempo+5}% trong Cài đặt.`};
+ return{c:'ok',t:'Buổi gần nhất ổn. Cứ giữ nhịp đều mỗi sáng nhé.'};}
+function render(){const s=st.set,now=new Date();
+ $('hello').textContent=(now.getHours()<11?'Chào buổi sáng, ':now.getHours()<18?'Chào buổi chiều, ':'Chào buổi tối, ')+s.name;
+ $('limTxt').textContent=s.lim+'°';
+ const today=PLAN[now.getDay()];$('todayLbl').textContent=DN[now.getDay()]+', '+now.getDate()+'/'+(now.getMonth()+1)+' · '+s.time;
+ const doneToday=st.log.filter(l=>l.d===dkey(now)).map(l=>l.id);
+ $('todayList').innerHTML=today.map(id=>`<p style="font-size:18px">${doneToday.includes(id)?'✓ ':'• '}<b>${esc(SS[id].n)}</b> · ${durMin(SS[id])} phút</p>`).join('');
+ $('startToday').textContent=today.every(id=>doneToday.includes(id))?'Tập thêm một bài':'Bắt đầu tập';
+ const a=lastAdvice();$('adapt').innerHTML=a?`<div class="${a.c}"><b>HLV gợi ý:</b> ${esc(a.t)}</div>`:'';
+ const days=new Set(st.log.map(l=>l.d));const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+ let w='';for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);w+=`<div class="day ${days.has(dkey(d))?'done':''} ${dkey(d)===dkey(now)?'today':''}">${DN[d.getDay()]}<b>${d.getDate()}</b></div>`;}$('week').innerHTML=w;
+ let k=0;const c=new Date(now);if(!days.has(dkey(c)))c.setDate(c.getDate()-1);while(days.has(dkey(c))){k++;c.setDate(c.getDate()-1);}
+ $('streak').textContent=k?`Đã tập liền ${k} ngày. Tổng cộng ${st.log.length} buổi.`:'Chưa có buổi nào liên tục. Bắt đầu chuỗi ngày tập từ hôm nay nhé.';
+ const P=st.log.slice(-10).reverse();
+ $('painList').innerHTML=P.length?P.map(l=>{const lo=Math.min(l.pb,l.pa),hi=Math.max(l.pb,l.pa);return `<div class="pain"><span>${esc(l.d.slice(8)+'/'+l.d.slice(5,7))}</span><div class="bar"><i style="left:${lo*10}%;width:${Math.max(hi-lo,0)*10}%;background:#ffffff40"></i><i style="left:calc(${l.pb*10}% - 5px);width:10px;background:var(--pink)"></i><i style="left:calc(${l.pa*10}% - 5px);width:10px;background:var(--gold)"></i></div><span class="num">${l.pb} → ${l.pa}</span></div>`}).join(''):'<p class="sub">Chưa có buổi tập nào. Sau mỗi buổi app sẽ hỏi mức đau và vẽ ở đây để mẹ và bác sĩ cùng xem.</p>';
+ $('danceList').innerHTML=S_.filter(x=>x.k==='d').map(sessCard).join('');
+ $('muscleList').innerHTML=S_.filter(x=>x.k==='m').map(sessCard).join('')+`<div class="card"><h3>Bài tạ nhẹ & dây kháng lực</h3><p class="sub">Chỉ thêm tạ (0,5–1 kg) hoặc dây đàn hồi cho tay bên mổ khi bác sĩ đồng ý, thường sau tuần 12 và tùy mức phẫu thuật. Hiện bài "Nâng tay ra trước" đang ${s.phys?'<b>mở</b>':'<b>khóa</b>, thay bằng Khép bả vai'}.</p></div>`;
+ $('planTime').textContent=s.time;
+ $('planList').innerHTML=[1,2,3,4,5,6,0].map(d=>`<li class="${d===now.getDay()?'':''}"><span class="t" style="color:${d===now.getDay()?'var(--gold)':'inherit'}">${DN[d]}</span><div><b>${s.time}</b> · ${PLAN[d].map(id=>esc(SS[id].n)+' ('+durMin(SS[id])+' phút)').join(' + ')}</div></li>`).join('');
+ renderChat();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)openPre(b.dataset.s);});
+$('startToday').onclick=()=>{const now=new Date(),done=st.log.filter(l=>l.d===dkey(now)).map(l=>l.id);const t=PLAN[now.getDay()].find(id=>!done.includes(id))||'tha';openPre(t);};
+
+/* ---------- settings ---------- */
+function fillSet(){const s=st.set;$('sName').value=s.name;$('sLim').value=s.lim;$('sLimV').textContent=s.lim+'°';$('sTempo').value=s.tempo;$('sTempoV').textContent=s.tempo+'%';$('sVol').value=s.vol;$('sTime').value=s.time;
+ document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===s.side));$('sVoice').setAttribute('aria-pressed',s.voice);$('sPhys').setAttribute('aria-pressed',s.phys);}
+$('openSet').onclick=()=>{fillSet();$('set').hidden=false;};
+$('sName').oninput=e=>{st.set.name=e.target.value.trim()||'Mẹ';save();};
+$('sLim').oninput=e=>{st.set.lim=+e.target.value;$('sLimV').textContent=st.set.lim+'°';save();};
+$('sTempo').oninput=e=>{st.set.tempo=+e.target.value;$('sTempoV').textContent=st.set.tempo+'%';save();};
+$('sVol').oninput=e=>{st.set.vol=+e.target.value;if(A.master)A.master.gain.value=st.set.vol/100;$('aud').volume=st.set.vol/100;save();};
+$('sTime').onchange=e=>{st.set.time=e.target.value||'06:30';save();};
+document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{st.set.side=b.dataset.side;save();fillSet();});
+$('sVoice').onclick=()=>{st.set.voice=!st.set.voice;save();fillSet();};
+$('sPhys').onclick=()=>{st.set.phys=!st.set.phys;save();fillSet();};
+
+/* ---------- calendar reminder ---------- */
+$('ics').onclick=async()=>{const [h,m]=st.set.time.split(':');const n=new Date();const d=dkey(n).replace(/-/g,'');
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NhayCungMe//VI','BEGIN:VEVENT','UID:ncm-'+Date.now()+'@nhaycungme','DTSTAMP:'+d+'T000000Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT30M','RRULE:FREQ=DAILY','SUMMARY:Tập buổi sáng - Nhảy Cùng Mẹ','DESCRIPTION:Mở app Nhảy Cùng Mẹ và bấm Bắt đầu tập. Nhớ giữ tay bên mổ thấp nhé!','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Đến giờ tập rồi!','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ try{if(dl){await dl.save({filename:'lich-tap-buoi-sang.ics',data:ics});$('icsMsg').textContent='Mở file vừa tải để thêm nhắc lịch mỗi sáng lúc '+st.set.time+'.';return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lich-tap-buoi-sang.ics';a.click();$('icsMsg').textContent='Mở file vừa tải để thêm vào lịch điện thoại.';}
+ catch(e){$('icsMsg').textContent='Không tải được file. Có thể đặt báo thức '+st.set.time+' mỗi sáng trong ứng dụng Đồng hồ.';}};
+
+/* ---------- pre-session ---------- */
+let cur=null,src='app',fileURL=null,useCam=false,taps=[];
+function openPre(id){preMode='dance';$('musicBox').hidden=false;cur=SS[id];$('preTitle').textContent=cur.n;$('preInfo').textContent=durMin(cur)+' phút · '+Math.round(cur.bpm*st.set.tempo/100)+' BPM · giới hạn tay bên mổ '+st.set.lim+'°';
+ const last=st.log[st.log.length-1];$('painB').value=last?last.pa:0;preWarn();$('pre').hidden=false;}
+function preWarn(){const v=+$('painB').value;$('painBv').textContent=v;
+ $('preWarn').innerHTML=v>=5?'<div class="warn">Đau từ 5/10 trở lên: hôm nay nên nghỉ, chườm lạnh 15 phút, hoặc chỉ tập Thả lỏng. Đau nhiều, sưng nóng hay sốt thì báo bác sĩ.</div>':v>=3?'<div class="warn">Đau vừa: app sẽ tự giảm tốc độ 10% cho buổi này. Dừng nếu đau tăng.</div>':'';}
+$('painB').oninput=preWarn;
+$('srcApp').onclick=()=>{src='app';$('srcApp').setAttribute('aria-pressed',true);$('srcFile').setAttribute('aria-pressed',false);$('fileBox').hidden=true;};
+$('srcFile').onclick=()=>{src='file';$('srcApp').setAttribute('aria-pressed',false);$('srcFile').setAttribute('aria-pressed',true);$('fileBox').hidden=false;};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(fileURL)URL.revokeObjectURL(fileURL);fileURL=URL.createObjectURL(f);$('aud').src=fileURL;};
+$('tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=4){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);$('fbpm').value=Math.round(60000/iv);}};
+$('camOn').onclick=()=>{useCam=!useCam;$('camOn').setAttribute('aria-pressed',useCam);};
+$('go').onclick=()=>{if(preMode==='lesson'){$('pre').hidden=true;startLesson();return;}if(src==='file'&&!fileURL){$('file').focus();return;}$('pre').hidden=true;start();};
+
+/* ---------- music engine ---------- */
+const A={};
+const CH=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]]; // Am F C G
+const mf=n=>440*2**((n-69)/12);
+function initAudio(){if(A.ctx)return;const c=new (window.AudioContext||window.webkitAudioContext)();A.ctx=c;
+ A.master=c.createGain();A.master.gain.value=st.set.vol/100;const comp=c.createDynamicsCompressor();A.master.connect(comp);comp.connect(c.destination);
+ A.duck=c.createGain();A.duck.connect(A.master);
+ const nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.noise=nb;}
+function env(g,t,a,v,dcy){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dcy);}
+function kick(t){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,t,.003,1,.32);o.connect(g);g.connect(A.master);o.start(t);o.stop(t+.4);
+ A.duck.gain.cancelScheduledValues(t);A.duck.gain.setValueAtTime(.35,t);A.duck.gain.linearRampToValueAtTime(1,t+.22);}
+function noise(t,type,f,v,dcy,q){const c=A.ctx,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=A.noise;fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;env(g,t,.002,v,dcy);s.connect(fl);fl.connect(g);g.connect(A.master);s.start(t,Math.random()*.5);s.stop(t+dcy+.05);}
+function synth(t,notes,dur,v,cut,type,det){const c=A.ctx,fl=c.createBiquadFilter(),g=c.createGain();fl.type='lowpass';fl.frequency.setValueAtTime(cut,t);fl.frequency.exponentialRampToValueAtTime(cut*.35,t+dur);env(g,t,.005,v,dur);fl.connect(g);g.connect(A.duck);
+ notes.forEach(n=>(det||[0]).forEach(dt=>{const o=c.createOscillator();o.type=type||'sawtooth';o.frequency.value=mf(n);o.detune.value=dt;o.connect(fl);o.start(t);o.stop(t+dur+.05);}));}
+function step(n,t){const en=A.en,bar=Math.floor(n/16),s=n%16,ph=bar%16,ch=CH[bar%4];
+ const brk=en===3?(ph===12||ph===13):en===2?ph===15:false;const intro=bar<1;
+ if(!brk&&s%4===0)kick(t);
+ if(brk&&ph===13&&s%(s>=8?1:2)===0)noise(t,'bandpass',1800,.12+.02*(s/16),.08,1); // snare roll
+ if(brk&&s===0&&ph===12)noise(t,'highpass',400,.15,3.6); // riser
+ if(s%4===2)noise(t,'highpass',7000,en>1?.16:.1,.14);
+ if(en>1&&s%2===1)noise(t,'highpass',9000,.05,.03);
+ if(!intro&&en>1&&(s===4||s===12))noise(t,'bandpass',1400,.35,.12,.8);
+ if(!intro&&s%4===2)synth(t,[ch[0]-24],.16,.32,700,'square');
+ if(!intro&&!brk&&[0,3,6,10,12].includes(s))synth(t,ch,.18,.07,en>2?2800:2000,'sawtooth',[-9,9]);
+ if(en>2&&!brk&&!intro){const arp=[ch[0]+12,ch[1]+12,ch[2]+12,ch[1]+24];if(s%2===0)synth(t,[arp[(s/2)%4]],.1,.05,4000,'square');}
+ if(brk&&s%4===0)synth(t,ch,.5,.04,1200,'triangle');}
+function sched(){const c=A.ctx;while(A.nt<c.currentTime+.12){step(A.n,A.nt);A.n++;A.nt=A.t0+A.n*A.sd;}}
+
+/* ---------- player ---------- */
+let P=null,raf=0;
+const tl=$('tiles');{let h='';for(let i=0;i<10;i++)h+=`<rect x="${i*30}" y="330" width="29" height="22" fill="#ff4f9a" opacity="0"/>`;tl.innerHTML=h;}
+{let h='';for(let i=0;i<14;i++)h+=`<rect x="${250+(i%5)*5}" y="${20+Math.floor(i/5)*7}" width="4" height="5" fill="#fff" opacity=".6"/>`;$('facets').innerHTML=h;}
+$('counts').innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<span>${i}</span>`).join('');
+function start(){const pb=+$('painB').value;const tempo=st.set.tempo/100*(pb>=3?.9:1);
+ const bpm=src==='file'?+$('fbpm').value||120:cur.bpm*tempo;const sg=segs(cur);let acc=8;const seg=[{m:'prep',s:0,c:8}];sg.forEach(x=>{seg.push({m:x[0],s:acc,c:x[1]*8});acc+=x[1]*8;});
+ P={s:cur,bpm,seg,tot:acc,pb,src,paused:false,si:-1,safe:0,frames:0,lastWarn:0,started:Date.now()};
+ $('pTitle').textContent=cur.n;$('player').hidden=false;$('pPause').textContent='Tạm dừng';
+ if(src==='app'){initAudio();A.ctx.resume();A.en=cur.en;A.sd=60/bpm/4;A.t0=A.ctx.currentTime+.15;A.n=0;A.nt=A.t0;clearInterval(A.iv);A.iv=setInterval(sched,25);sched();}
+ else{const a=$('aud');a.volume=st.set.vol/100;a.currentTime=0;a.play().catch(()=>{});}
+ speak('Chuẩn bị. '+cur.n+'. Năm, sáu, bảy, tám!');
+ if(useCam)startCam();
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function clock(){if(P.src==='app')return(A.ctx.currentTime-A.t0)*P.bpm/60;return $('aud').currentTime*P.bpm/60+(P.off||0);}
+function lerpPose(m,ph){const f=m.f,n=f.length,x=ph*n,i=Math.floor(x)%n,j=(i+1)%n;let u=x-Math.floor(x);u=u*u*(3-2*u);
+ const a=Object.assign({},B,f[i]),b=Object.assign({},B,f[j]),o={};for(const k in B)o[k]=a[k]+(b[k]-a[k])*u;return o;}
+function loop(){raf=requestAnimationFrame(loop);if(!P)return;let c=Math.max(0,clock());
+ if(c>=P.tot){finish();return;}
+ let si=P.seg.findIndex(g=>c>=g.s&&c<g.s+g.c);if(si<0)si=P.seg.length-1;const g=P.seg[si],m=M[g.m];
+ if(si!==P.si){P.si=si;$('mName').textContent=m.n;$('mTip').textContent=m.tip;const nx=P.seg[si+1];$('mNext').textContent=nx?'Tiếp theo: '+M[nx.m].n:'Động tác cuối';}
+ const nx=P.seg[si+1];if(nx&&!g.cued&&c>=g.s+g.c-4){g.cued=1;speak('Chuẩn bị, '+M[nx.m].n);}
+ const local=c-g.s,ph=(local%m.len)/m.len;let p=lerpPose(m,ph);P.tg=[p,lerpPose(m,(((local-.4)%m.len)+m.len)%m.len/m.len)].map(appShape);
+ if(m.rep){const reps=Math.floor(local/m.len)+1,tot=Math.floor(g.c/m.len);$('mNext').textContent='Lần '+Math.min(reps,tot)+'/'+tot+(nx?' · tiếp: '+M[nx.m].n:'');}
+ draw(p,c);
+ const cnt=Math.floor(c)%8;[...$('counts').children].forEach((e,i)=>e.className=i===cnt?'on':'');
+ $('pProg').style.width=(c/P.tot*100)+'%';const left=Math.max(0,(P.tot-c)*60/P.bpm);$('pTime').textContent='Còn '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');}
+function arm(sx,sy,a,e,dir){const r=Math.PI/180,ex=sx+dir*-Math.sin(a*r)*44,ey=sy+Math.cos(a*r)*44,t=(a-e)*r,hx=ex+dir*-Math.sin(t)*38,hy=ey+Math.cos(t)*38;return `M${sx} ${sy}L${ex} ${ey}L${hx} ${hy}`;}
+function draw(p,c){const lim=st.set.lim,aA=Math.min(p.aA,lim),gA=Math.min(p.gA,150);const cx=150+p.hx,hy=218+p.bob;
+ const L=st.set.side==='P'?{a:aA,e:p.aE}:{a:gA,e:p.gE},R=st.set.side==='P'?{a:gA,e:p.gE}:{a:aA,e:p.aE};
+ const leg=(hx,fx,lift,bend,o)=>{const fy=346-lift,kx=(hx+fx)/2+o*bend*.28,ky=(hy+fy)/2-lift*.5+bend*.05;return[`M${hx} ${hy}Q${kx} ${ky} ${fx} ${fy}`,fx,fy];};
+ const l1=leg(cx-13,126+p.lf+p.hx*.25,p.ll,p.lk,-1),l2=leg(cx+13,174+p.rf+p.hx*.25,p.rl,p.rk,1);
+ $('legL').setAttribute('d',l1[0]);$('legR').setAttribute('d',l2[0]);$('shoeL').setAttribute('cx',l1[1]-4);$('shoeL').setAttribute('cy',l1[2]+2);$('shoeR').setAttribute('cx',l2[1]+4);$('shoeR').setAttribute('cy',l2[2]+2);
+ const sy=hy-92,sx=cx+p.sh;
+ $('upper').setAttribute('transform',`rotate(${p.tl} ${cx} ${hy})`);
+ $('torso').setAttribute('d',`M${sx-24} ${sy-4}Q${sx} ${sy-12} ${sx+24} ${sy-4}L${cx+17} ${hy-26}Q${cx} ${hy-22} ${cx-17} ${hy-26}Z`);
+ const sw=Math.sin(c*Math.PI)*6;$('skirt').setAttribute('d',`M${cx-17} ${hy-28}L${cx+17} ${hy-28}L${cx+40+sw} ${hy+30}Q${cx} ${hy+40} ${cx-40+sw} ${hy+30}Z`);
+ $('armL').setAttribute('d',arm(sx-24,sy,L.a,L.e,1));$('armR').setAttribute('d',arm(sx+24,sy,R.a,R.e,-1));
+ $('mark').setAttribute('cx',st.set.side==='P'?sx-24:sx+24);$('mark').setAttribute('cy',sy);
+ $('neck').setAttribute('x',sx-6);$('neck').setAttribute('y',sy-20);
+ $('head').setAttribute('transform',`translate(${sx} ${sy-38}) rotate(${p.ht})`);
+ const fr=c-Math.floor(c),pulse=1-fr;
+ [...tl.children].forEach((r,i)=>r.setAttribute('opacity',((i+Math.floor(c))%3===0?pulse*.6:0.06).toFixed(2)));
+ $('beam1').setAttribute('opacity',(.5+.5*pulse).toFixed(2));$('beam2').setAttribute('opacity',(.35+.5*(1-pulse)).toFixed(2));
+ $('ball').setAttribute('transform',`rotate(${Math.sin(c*.4)*4} 262 0)`);
+ if(!P.camOK)$('armBadge').textContent='Tay bên mổ: '+Math.round(aA)+'° / tối đa '+lim+'°';}
+$('pPause').onclick=()=>{if(!P)return;P.paused=!P.paused;$('pPause').textContent=P.paused?'Tiếp tục':'Tạm dừng';
+ if(P.src==='app'){P.paused?A.ctx.suspend():A.ctx.resume();}else{P.paused?$('aud').pause():$('aud').play();}};
+$('pSkip').onclick=()=>{if(!P)return;const c=clock(),g=P.seg[P.si];if(!g)return;const d=(g.s+g.c-c);
+ if(P.src==='app'){A.t0-=d*60/P.bpm;A.n=Math.ceil((A.ctx.currentTime-A.t0)/A.sd);A.nt=A.t0+A.n*A.sd;}else P.off=(P.off||0)+d;};
+$('pSlow').onclick=()=>{if(!P||P.src!=='app')return;const c=clock();P.bpm*=.92;A.sd=60/P.bpm/4;A.t0=A.ctx.currentTime-c*60/P.bpm;A.n=Math.ceil((A.ctx.currentTime-A.t0)/A.sd);A.nt=A.t0+A.n*A.sd;speak('Chậm lại một chút');};
+$('pStop').onclick=()=>finish(true);
+function stopAll(){clearInterval(A.iv);if(A.ctx&&A.ctx.state==="running")A.ctx.suspend();$('aud').pause();cancelAnimationFrame(raf);stopCam();}
+function finish(early){if(!P)return;const c=clock();P.frames=SCR.frames&&P.camOK?SCR.frames:0;P.safe=SCR.sum?SCR.sum.s:0;P.score=P.frames?SCR.total():null;P.subs=P.frames?SCR.subs():null;stopAll();P.done=Math.min(1,c/P.tot);P.min=Math.max(1,Math.round((Date.now()-P.started)/60000));$('player').hidden=true;
+ if(!early)speak('Tuyệt vời! Xong buổi tập rồi.'+(P.score!=null?' Mẹ được '+P.score+' điểm.':''));
+ openPost();}
+function openPost(){
+ $('postInfo').innerHTML=esc(`${P.s.n} · ${P.min} phút`+(P.s.id.startsWith('les:')?'':` · hoàn thành ${Math.round(P.done*100)}%`)+(P.frames?` · tay bên mổ trong giới hạn ${Math.round(P.safe/P.frames*100)}% thời gian`:''))+(P.score!=null?`<div class="card" style="text-align:center"><div class="big" style="color:var(--gold)">${P.score}</div><div>${'★'.repeat(Math.max(1,Math.round(P.score/20)))}${'☆'.repeat(5-Math.max(1,Math.round(P.score/20)))} điểm AI chấm</div><div style="margin-top:10px;text-align:left">${subsHTML(P.subs)}</div></div>`:'');
+ $('painA').value=P.pb;$('painAv').textContent=P.pb;P.feel=2;$('feel').innerHTML=FEEL.map((f,i)=>`<button class="chip" data-f="${i}" aria-pressed="${i===2}">${f}</button>`).join('');$('review').innerHTML='';$('save').hidden=false;$('note').value='';$('post').hidden=false;}
+$('painA').oninput=e=>$('painAv').textContent=e.target.value;
+$('feel').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;P.feel=+b.dataset.f;[...$('feel').children].forEach(x=>x.setAttribute('aria-pressed',x===b));};
+$('save').onclick=()=>{const l={d:dkey(new Date()),at:new Date().toTimeString().slice(0,5),id:P.s.id,n:P.s.n,min:P.min,pct:Math.round(P.done*100),pb:P.pb,pa:+$('painA').value,feel:FEEL[P.feel],note:$('note').value.trim(),safe:P.frames?Math.round(P.safe/P.frames*100):null,bpm:Math.round(P.bpm),score:P.score??null,subs:P.subs?P.subs.map(x=>x[0]+' '+Math.round(x[1]*100)).join(', '):null};
+ st.log.push(l);save();$('save').hidden=true;render();
+ const r=$('review');r.innerHTML=`<div class="ok">Đã lưu. ${l.pa>l.pb?'Vai đau tăng '+(l.pa-l.pb)+' điểm: chườm lạnh 15 phút, nghỉ ngơi. Nếu sau 2 giờ vẫn đau hơn lúc trước khi tập, buổi sau giảm tốc độ.':'Vai không đau thêm, rất tốt!'}</div>`+(sample?'<button class="btn pink" id="aiRev">Nhờ HLV AI nhận xét buổi này</button><p id="aiRevT" style="white-space:pre-wrap;margin-top:10px"></p>':'')+'<div class="row" style="margin-top:10px"><button class="btn alt" data-close2>Đóng</button></div>';
+ r.querySelector('[data-close2]').onclick=()=>{$('post').hidden=true;render();};
+ const b=$('aiRev');if(b)b.onclick=()=>{b.disabled=true;askAI('Hãy nhận xét ngắn (4-6 câu) buổi tập vừa xong (buổi cuối trong nhật ký) và gợi ý buổi tiếp theo.',$('aiRevT'),false);};};
+
+/* ---------- AI pose scorer (camera) ---------- */
+const MPV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+let VIS=null,FSET=null,camStream=null,lmMom=null,lmT=null,camT=0,camOn=false;
+async function newLM(){if(!VIS){VIS=await import(MPV+'/vision_bundle.mjs');FSET=await VIS.FilesetResolver.forVisionTasks(MPV+'/wasm');}
+ const o=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
+ try{return await VIS.PoseLandmarker.createFromOptions(FSET,o('GPU'));}catch(e){return VIS.PoseLandmarker.createFromOptions(FSET,o('CPU'));}}
+async function camOpen(v){camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});v.srcObject=camStream;await v.play();if(!lmMom)lmMom=await newLM();camOn=true;}
+function camClose(){camOn=false;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+const ang=(a,b,c)=>{const x1=a.x-b.x,y1=a.y-b.y,x2=c.x-b.x,y2=c.y-b.y;return Math.acos(Math.max(-1,Math.min(1,(x1*x2+y1*y2)/(Math.hypot(x1,y1)*Math.hypot(x2,y2)+1e-6))))*180/Math.PI;};
+function feats(lm){const R={sh:ang(lm[24],lm[12],lm[14]),el:ang(lm[12],lm[14],lm[16]),v:Math.min(lm[12].visibility,lm[14].visibility)},L={sh:ang(lm[23],lm[11],lm[13]),el:ang(lm[11],lm[13],lm[15]),v:Math.min(lm[11].visibility,lm[13].visibility)};
+ const k=[ang(lm[24],lm[26],lm[28]),ang(lm[23],lm[25],lm[27])].sort((a,b)=>a-b);return{R,L,k1:k[0],k2:k[1]};}
+const momShape=f=>st.set.side==='P'?{a:f.R,g:f.L,k1:f.k1,k2:f.k2}:{a:f.L,g:f.R,k1:f.k1,k2:f.k2};
+const teachShape=(f,mir)=>{const mR=st.set.side==='P';const a=mir?(mR?f.L:f.R):(mR?f.R:f.L),g=a===f.R?f.L:f.R;return{a,g,k1:f.k1,k2:f.k2};};
+function appShape(p){const k=[180-p.lk*.8,180-p.rk*.8].sort((a,b)=>a-b);return{a:{sh:Math.min(p.aA,st.set.lim),el:180-p.aE},g:{sh:Math.min(p.gA,150),el:180-p.gE},k1:k[0],k2:k[1]};}
+function sim(m,t){const lim=st.set.lim,J=[[m.a.sh,Math.min(t.a.sh,lim),.6],[m.a.el,t.a.el,.4],[m.g.sh,t.g.sh,1],[m.g.el,t.g.el,.7],[m.k1,t.k1,1],[m.k2,t.k2,1]];
+ let s=0,w=0;J.forEach(([x,y,k])=>{s+=k*Math.max(0,1-Math.abs(x-y)/45);w+=k;});return s/w;}
+const SCR={
+ reset(mode){Object.assign(this,{mode,frames:0,sum:{m:0,b:0,e:0,s:0,t:0},hs:new Float32Array(8),hc:new Float32Array(8),prev:null,pt:0,live:0,ema:{m:.5,b:.5,e:.4,s:1},lastWarn:0,hx:[],kn:[]});},
+ frame(lm,targets,beat,now){
+  const f=feats(lm),m=momShape(f);
+  const sx=(lm[11].x+lm[12].x)/2,sy=(lm[11].y+lm[12].y)/2,hx=(lm[23].x+lm[24].x)/2,hy=(lm[23].y+lm[24].y)/2,torso=Math.hypot(sx-hx,sy-hy);
+  if(Math.min(lm[11].visibility,lm[12].visibility,lm[23].visibility,lm[24].visibility)<.5||torso<.05)return{fb:'Lùi xa một chút cho AI thấy cả người',bad:false,far:true};
+  const P8=[15,16,23,24,25,26,27,28];let e=0;
+  if(this.prev){const dt=Math.max(.04,(now-this.pt)/1000);P8.forEach(i=>{e+=Math.hypot(lm[i].x-this.prev[i].x,lm[i].y-this.prev[i].y);});e=e/P8.length/torso/(dt/.1);}
+  this.prev=lm.map(p=>({x:p.x,y:p.y}));this.pt=now;
+  const eS=Math.min(1,e/.05);
+  let bS=this.ema.b;if(beat!=null&&isFinite(beat)){const bin=Math.floor(((beat%1)+1)%1*8);for(let i=0;i<8;i++){this.hs[i]*=.995;this.hc[i]*=.995;}this.hs[bin]+=e;this.hc[bin]+=1;
+   const av=[...this.hs].map((x,i)=>this.hc[i]>.5?x/this.hc[i]:0),mean=av.reduce((a,b)=>a+b,0)/8;if(mean>0)bS=Math.max(0,Math.min(1,(Math.max(...av)/mean-1.15)/.9));}
+  let mS=null;if(targets&&targets.length)mS=Math.max(...targets.map(t=>sim(m,t)));
+  const armSeen=m.a.v>.5,safe=!armSeen||m.a.sh<=st.set.lim+10;
+  const E=this.ema,k=.15;E.e+=(eS-E.e)*k;E.b+=(bS-E.b)*.05;E.s+=((safe?1:0)-E.s)*.3;if(mS!=null)E.m+=(mS-E.m)*k;
+  const fs=mS!=null?.5*E.m+.2*E.b+.15*E.e+.15*E.s:.4*E.b+.3*E.e+.3*E.s;
+  this.live=fs;this.frames++;const S=this.sum;S.e+=E.e;S.b+=E.b;S.s+=safe?1:0;S.t+=fs;if(mS!=null)S.m+=E.m;
+  this.hx.push(hx/torso);this.kn.push(m.k1);if(this.hx.length>30){this.hx.shift();this.kn.shift();}
+  let fb,bad=false;
+  if(!safe){fb='Hạ tay bên mổ xuống!';bad=true;if(now-this.lastWarn>8000){this.lastWarn=now;speak('Hạ tay bên mổ xuống một chút nhé');}}
+  else if(fs>.85)fb='Tuyệt vời!';else if(fs>.7)fb='Tốt lắm!';
+  else{const hr=Math.max(...this.hx)-Math.min(...this.hx),kmin=Math.min(...this.kn);
+   fb=E.e<.35?'Nhún theo nhạc nào!':kmin>165?'Chùng gối thêm một chút':hr<.12&&this.mode!=='match'?'Lắc hông rộng hơn chút':mS!=null&&E.m<.55?'Nhìn kỹ động tác mẫu nhé':'Cố lên, sắp được rồi!';}
+  return{score:Math.round(fs*100),fb,bad,m,subs:this.subs()};},
+ subs(){const n=Math.max(1,this.frames),S=this.sum,o=[];if(this.mode==='match')o.push(['Khớp động tác',S.m/n]);o.push(['Theo nhịp',S.b/n],['Năng lượng',S.e/n],['An toàn tay',S.s/n]);return o;},
+ total(){return this.frames?Math.round(this.sum.t/this.frames*100):null;}};
+const subsHTML=sb=>sb.map(([k,v])=>`<div class="sm4"><span>${k}</span><div class="meter"><i style="width:${Math.round(v*100)}%"></i></div></div>`).join('');
+function drawSk(cv,lm,bad){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);if(!lm)return;const W=cv.width,H=cv.height;
+ const E=[[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[11,13],[13,15],[12,14],[14,16]];const aff=st.set.side==='P'?[12,14,16]:[11,13,15];
+ c.lineWidth=Math.max(4,W/90);c.lineCap='round';E.forEach(([a,b])=>{c.strokeStyle=aff.includes(a)&&aff.includes(b)?(bad?'#ff6b5e':'#5ef0c3'):'#ffc93c';c.beginPath();c.moveTo(lm[a].x*W,lm[a].y*H);c.lineTo(lm[b].x*W,lm[b].y*H);c.stroke();});
+ const s=lm[aff[0]],h=lm[st.set.side==='P'?24:23],r=Math.hypot((lm[aff[1]].x-s.x)*W,(lm[aff[1]].y-s.y)*H),base=Math.atan2((h.y-s.y)*H,(h.x-s.x)*W),dir=st.set.side==='P'?-1:1,lim=st.set.lim*Math.PI/180;
+ c.fillStyle='#5ef0c330';c.beginPath();c.moveTo(s.x*W,s.y*H);c.arc(s.x*W,s.y*H,r,base,base+dir*lim,dir<0);c.closePath();c.fill();}
+
+/* choreographer camera (target = AI dancer pose) */
+async function startCam(){const v=$('cam');P.camOK=false;$('pScore').hidden=true;
+ try{$('armBadge').textContent='Đang bật camera và tải AI...';await camOpen(v);v.hidden=false;}
+ catch(e){camClose();$('armBadge').textContent='Không bật được camera AI ở đây. Biên đạo vẫn giữ giới hạn tay.';return;}
+ P.camOK=true;SCR.reset('match');$('pScore').hidden=false;choreoCam();}
+function choreoCam(){if(!camOn||!P||!P.camOK)return;const v=$('cam'),now=performance.now();
+ if(!P.paused&&now-camT>110&&v.readyState>=2){camT=now;const r=lmMom.detectForVideo(v,now),lm=r.landmarks&&r.landmarks[0];
+  if(lm){const o=SCR.frame(lm,P.tg,clock(),now);const b=$('armBadge');b.className='armbadge'+(o.bad?' bad':'');
+   if(o.far)b.textContent=o.fb;else{b.textContent='Tay bên mổ: '+Math.round(o.m.a.sh)+'° / tối đa '+st.set.lim+'°';$('pScoreN').textContent=o.score;$('pScoreF').textContent=o.fb;$('pScoreF').className='fb'+(o.bad?' bad':'');}}}
+ requestAnimationFrame(choreoCam);}
+function stopCam(){camClose();$('cam').hidden=true;$('armBadge').className='armbadge';$('pScore').hidden=true;}
+
+/* ---------- real-teacher lessons (YouTube / video file) ---------- */
+const WEB_URL='https://nhcm1227.github.io/Nhcm1227/nhay-cung-me/';
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const LES0=[{"n": "Không Môn Đăng Hộ Đối (trend TikTok)", "who": "Choreo Thuận Zilo", "cat": "Nhạc trẻ remix", "amp": "Bài con gửi. Bật 0.75x để học. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "SU-iCjcdk98"}, {"n": "Vào Đời: hướng dẫn chi tiết", "who": "Choreo Thuận Zilo · Phượng Đàm", "cat": "Nhạc trẻ remix", "amp": "Bài dạy chậm từng đoạn. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "PvN1oRNzFZk"}, {"n": "Khúc Tình Nồng remix: hướng dẫn chi tiết", "who": "Choreo Thuận Zilo · Phượng Đàm", "cat": "Nhạc trẻ remix", "amp": "Nhiều bước lắc hông, rất hợp với mẹ. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "Q5SjhBJKvF8"}, {"n": "Thức Đêm Này Qua: hướng dẫn chi tiết", "who": "Choreo Thuận Zilo · Phượng Đàm", "cat": "Nhạc trẻ remix", "amp": "Đoạn xoay người: xoay bằng bước chân nhỏ, không vung tay. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "56BjkxUC1zk"}, {"n": "Son remix (nhảy cùng hướng)", "who": "Choreo Thuận Zilo · Phượng Đàm", "cat": "Nhạc trẻ remix", "amp": "Bản nhảy cùng hướng: tắt Soi gương khi tập bài này. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "GOkTzTGej3c"}, {"n": "Em Yêu Trường Em: hướng dẫn", "who": "Choreo Thuận Zilo · Hà Vũ PT", "cat": "Nhạc trẻ remix", "amp": "Nhịp vừa, động tác vui. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "hkWqL2g1kH4"}, {"n": "Nắng Ấm Xa Dần remix: trend TikTok chậm, dễ", "who": "Hướng dẫn Nhảy Trendy", "cat": "Nhạc trẻ remix", "amp": "Trend ngắn, dạy chậm, hợp để bắt đầu. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "bFn-NRIqEhA"}, {"n": "Một Chút Quên Anh Thôi remix", "who": "Học nhảy cùng Lambiboy", "cat": "Nhạc trẻ remix", "amp": "Có đoạn nhún bật: mẹ chỉ nhún gối, không bật nhảy để tránh ngã. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "mYVhmZBQaQs"}, {"n": "999 Đóa Hồng remix", "who": "Học nhảy cùng Lambiboy", "cat": "Nhạc trẻ remix", "amp": "Bước chân nhỏ lại, tay bên mổ khép sát người. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "AJ-DQmR1bNI"}, {"n": "Cay (Remix): zumba", "who": "Kalyan Love2Dance", "cat": "Nhạc trẻ remix", "amp": "Zumba khá nhanh: bắt đầu ở 0.75x, giảm biên độ tay, giữ phần chân. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "8xVkXFee7zM"}, {"n": "Khát Vọng Tuổi Trẻ (Japandee remix): zumba", "who": "Hưng Kim", "cat": "Nhạc trẻ remix", "amp": "Nhạc sôi động, tập khi đã quen. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "2g2n2Vk4Y6U"}, {"n": "Một Vòng Việt Nam remix: hướng dẫn đếm nhịp", "who": "Thúy Đỗ Zumba", "cat": "Nhạc trẻ remix", "amp": "Có đếm nhịp rõ, dễ học. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: mẹ chỉ giơ tay khỏe, tay bên mổ chống eo.", "v": "y-B-0D6d6v0"}, {"n": "Danh sách: Thuận Zilo hướng dẫn nhảy zumba", "who": "Quỳnh Anh Media", "cat": "Danh sách", "amp": "Nhiều bài nhạc trẻ remix cùng biên đạo. Chọn bài ít động tác tay qua đầu.", "list": "PLjS0cNNtbJoz1-YwAC27gi9HW9I4Nfkyb"}, {"n": "Danh sách: hướng dẫn các trend hot TikTok", "who": "Minhx Entertainment", "cat": "Danh sách", "amp": "Trend nhạc trẻ mới. Bỏ qua các bài có bật nhảy cao hoặc chống tay xuống sàn.", "list": "PLw30_XeAz8nM19Q18jD9J2yat5q_cbYcn"}, {"n": "Cách đánh hông: học nhảy cơ bản tuổi trung niên", "who": "CLB Mặt Trời Đỏ", "cat": "Cơ bản", "amp": "Nền tảng cho mọi bài remix: hông và chân là chính. Tay bên mổ khép khuỷu sát eo.", "v": "cIze4uaNR0E"}, {"n": "Bài 1: lắc hông chachacha với nhạc remix", "who": "Cao Thanh Dance", "cat": "Cơ bản", "amp": "Bước nhỏ, gối mềm. Mở tay sang ngang chỉ tới giới hạn.", "v": "BgxY4RxZNF8"}, {"n": "Danh sách: dance remix, dance bar cho người mới", "who": "Cao Thanh Dance", "cat": "Cơ bản", "amp": "Đúng kiểu nhảy bar sàn, dạy từ đầu cho người mới.", "list": "PLaMkeQkk4-mpPn_lwyIi1GRk-xpahRQkz"}, {"n": "Tham khảo: bài tập vai tuần 7–12 sau mổ (tiếng Anh)", "who": "Penn Medicine", "cat": "Vai", "amp": "Chỉ để tham khảo. Tập theo bài kỹ thuật viên của mẹ đã cho, không tự tăng.", "v": "0F8VcqYCq-8"}, {"n": "Tham khảo: bài tập lâu dài sau thay khớp vai đảo ngược (tiếng Anh)", "who": "Rxercise Physical Therapy", "cat": "Vai", "amp": "Hỏi bác sĩ trước khi làm bài có dây kháng lực hoặc tạ.", "v": "jujHfnTjb9A"}];
+const ytId=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null);};
+const lessons=()=>LES0.concat(st.les||[]);
+function renderLessons(){
+ $('webNote').innerHTML=IN_CLAUDE?`<div class="warn">Trong Claude, video YouTube và camera bị chặn, nên ở đây chỉ mở được video trên YouTube. Muốn AI nhìn mẹ và chấm điểm, mở bản web đầy đủ trên điện thoại: <a href="${WEB_URL}" style="color:var(--gold)">${WEB_URL}</a></div>`:'';
+ $('lesList').innerHTML=lessons().map((L,i)=>{const url=L.list?'https://www.youtube.com/playlist?list='+L.list:'https://www.youtube.com/watch?v='+L.v;const best=st.log.filter(l=>l.id==='les:'+(L.v||L.list)&&l.score!=null).reduce((a,l)=>Math.max(a,l.score),-1);
+  return `<div class="les"><div class="th">${esc(L.cat||'Nhảy')}</div><div><h3 style="font-size:17px">${esc(L.n)}</h3><p class="bd" style="margin:0">${esc(L.who)}</p><p class="bd"><b>Biên độ cho mẹ:</b> ${esc(L.amp)}</p><div class="row" style="margin-top:8px">${IN_CLAUDE?'':`<button class="btn sm" data-les="${i}">Học & chấm điểm</button>`}<a class="btn alt sm" href="${url}" target="_blank" rel="noopener">Mở YouTube</a>${best>=0?`<span class="tag y">Cao nhất ${best} điểm</span>`:''}</div></div></div>`;}).join('');}
+$('ytAdd').onclick=()=>{const id=ytId($('ytUrl').value.trim());if(!id){$('ytUrl').focus();return;}st.les=(st.les||[]).filter(x=>x.v!==id);st.les.unshift({v:id,n:'Bài mẹ thêm ('+id+')',who:'YouTube',cat:'Mẹ thêm',amp:'Theo chân và hông của giáo viên. Tay bên mổ không giơ quá '+st.set.lim+'°, không đưa ra sau lưng; động tác tay lớn thì dùng tay khỏe.'});save();$('ytUrl').value='';renderLessons();};
+$('tFile').onchange=e=>{const f=e.target.files[0];if(!f)return;openPreLesson({file:URL.createObjectURL(f),n:f.name.replace(/\.[^.]+$/,''),who:'Video trong máy',amp:'AI so từng tư thế của giáo viên trong video với tư thế của mẹ. Tay bên mổ chỉ cần tới giới hạn là đủ điểm.'});};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-les]');if(b)openPreLesson(lessons()[+b.dataset.les]);});
+let LES=null,preMode='dance',yt=null,LP=null;
+function openPreLesson(L){LES=L;preMode='lesson';$('preTitle').textContent=L.n;$('preInfo').textContent='Giáo viên thật · AI chấm điểm qua camera · giới hạn tay bên mổ '+st.set.lim+'°';$('musicBox').hidden=true;useCam=true;$('camOn').setAttribute('aria-pressed',true);
+ const last=st.log[st.log.length-1];$('painB').value=last?last.pa:0;preWarn();$('pre').hidden=false;}
+function loadYT(){return new Promise(r=>{if(window.YT&&YT.Player)return r(true);window.onYouTubeIframeAPIReady=()=>r(true);const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>r(false);document.head.appendChild(s);setTimeout(()=>r(!!(window.YT&&YT.Player)),9000);});}
+const vtime=()=>LP.file?$('tv').currentTime:(yt&&yt.getCurrentTime?yt.getCurrentTime():0);
+async function startLesson(){const L=LES;LP={L,file:!!L.file,pb:+$('painB').value,started:Date.now(),bpm:120,rate:1,mir:true,loop:null,tbuf:[],paused:false};
+ $('lTitle').textContent=L.n;$('lInfo').textContent=L.file?'AI so tư thế với giáo viên trong video':'AI chấm nhịp, năng lượng và độ an toàn';$('lAmp').innerHTML='<b>Biên độ:</b> '+esc(L.amp);
+ $('lp').hidden=false;$('vbox').className='vbox mir';$('lMir').textContent='Soi gương: bật';$('lSpeed').textContent='Tốc độ 1x';$('lLoop').textContent='Lặp đoạn khó';$('lBpm').textContent='Nhịp 120';$('lScore').textContent='0';$('lSubs').innerHTML='';
+ SCR.reset(L.file?'match':'free');
+ const tv=$('tv'),ytd=$('yt');
+ if(L.file){tv.hidden=false;ytd.hidden=true;tv.src=L.file;tv.playbackRate=1;tv.currentTime=0;}
+ else{tv.hidden=true;ytd.hidden=false;ytd.innerHTML='<div id="ytp"></div>';const ok=await loadYT();
+  if(!ok){ytd.innerHTML='<p style="padding:16px">Không tải được YouTube. Kiểm tra mạng rồi thử lại.</p>';}
+  else yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:L.v||undefined,playerVars:Object.assign({playsinline:1,rel:0,modestbranding:1},L.list?{listType:'playlist',list:L.list}:{})});}
+ $('lFb').textContent='Đang bật camera và tải AI...';
+ try{await camOpen($('lcam'));}catch(e){camClose();$('lFb').textContent='Không bật được camera. Cho phép camera trong trình duyệt rồi thử lại. Mẹ vẫn xem video được.';}
+ if(L.file){if(!lmT){try{lmT=await newLM();}catch(e){}}tv.play().catch(()=>{});}
+ speak('Bắt đầu nào! Nhớ giữ tay bên mổ thấp nhé.');lessonLoop();}
+function lessonLoop(){if(!LP)return;requestAnimationFrame(lessonLoop);const now=performance.now();if(!camOn||now-camT<110)return;camT=now;
+ const v=$('lcam');if(v.readyState<2)return;const tv=$('tv');
+ if(LP.loop&&LP.loop.b&&vtime()>LP.loop.b){LP.file?tv.currentTime=LP.loop.a:yt.seekTo(LP.loop.a,true);}
+ let targets=null;
+ if(LP.file&&lmT&&!tv.paused&&tv.readyState>=2){const r=lmT.detectForVideo(tv,now),t=r.landmarks&&r.landmarks[0];if(t){LP.tbuf.push({t:now,s:teachShape(feats(t),LP.mir)});}LP.tbuf=LP.tbuf.filter(x=>now-x.t<700);targets=LP.tbuf.map(x=>x.s);}
+ const playing=LP.file?!tv.paused:(yt&&yt.getPlayerState&&yt.getPlayerState()===1);
+ const r=lmMom.detectForVideo(v,now),lm=r.landmarks&&r.landmarks[0];const cv=$('lsk');if(cv.width!==v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;}
+ if(!lm){drawSk(cv,null);$('lFb').textContent='Chưa thấy mẹ trong khung hình';return;}
+ if(!playing){drawSk(cv,lm,false);$('lFb').textContent='Bấm phát video để bắt đầu tính điểm';return;}
+ const o=SCR.frame(lm,targets&&targets.length?targets:(LP.file?null:null),vtime()*LP.bpm/60,now);drawSk(cv,lm,o.bad);
+ $('lFb').textContent=o.fb;$('lFb').className='fb'+(o.bad?' bad':'');if(!o.far){$('lScore').textContent=o.score;$('lSubs').innerHTML=subsHTML(o.subs);}}
+$('lSpeed').onclick=()=>{const R=[1,.75,.5];LP.rate=R[(R.indexOf(LP.rate)+1)%3];if(LP.file)$('tv').playbackRate=LP.rate;else if(yt&&yt.setPlaybackRate)yt.setPlaybackRate(LP.rate);$('lSpeed').textContent='Tốc độ '+LP.rate+'x';};
+$('lMir').onclick=()=>{LP.mir=!LP.mir;$('vbox').className='vbox'+(LP.mir?' mir':'');$('lMir').textContent='Soi gương: '+(LP.mir?'bật':'tắt');};
+$('lLoop').onclick=()=>{const t=vtime();if(!LP.loop){LP.loop={a:t};$('lLoop').textContent='Bấm lần nữa ở cuối đoạn';}else if(!LP.loop.b){LP.loop.b=Math.max(t,LP.loop.a+2);$('lLoop').textContent='Đang lặp · bấm để tắt';}else{LP.loop=null;$('lLoop').textContent='Lặp đoạn khó';}};
+$('lBpm').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=4){LP.bpm=Math.round(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));}$('lBpm').textContent='Nhịp '+LP.bpm+(taps.length<4?' · gõ tiếp':'');};
+$('lStop').onclick=()=>{if(!LP)return;const L=LP.L;camClose();try{yt&&yt.destroy&&yt.destroy();}catch(e){}yt=null;$('yt').innerHTML='';const tv=$('tv');tv.pause();tv.removeAttribute('src');$('lp').hidden=true;
+ const sc=SCR.total();P={s:{id:'les:'+(L.v||L.list||'file'),n:L.n},bpm:LP.bpm,pb:LP.pb,done:1,min:Math.max(1,Math.round((Date.now()-LP.started)/60000)),frames:SCR.frames,safe:SCR.sum.s,score:sc,subs:SCR.frames?SCR.subs():null};LP=null;openPost();};
+
+/* ---------- AI coach ---------- */
+const QUICK=['Hôm nay vai hơi mỏi, nên tập bài nào?','Nhận xét tiến bộ tuần này','Gợi ý lịch tập tuần tới','Vì sao không được đưa tay ra sau lưng?','Nhảy xong nên ăn uống gì?'];
+$('quick').innerHTML=QUICK.map(q=>`<button class="chip" type="button">${esc(q)}</button>`).join('');
+$('quick').onclick=e=>{const b=e.target.closest('.chip');if(b){$('q').value=b.textContent;$('ask').requestSubmit();}};
+function renderChat(){const c=$('chat');const m=st.chat.slice(-30);
+ c.innerHTML=m.length?'':'<div class="msg ai">Chào '+esc(st.set.name)+'! Tôi là HLV nhảy AI. Mẹ cứ hỏi về bài tập, nhạc, lịch tập, hoặc kể cảm giác của vai hôm nay nhé.</div>';
+ m.forEach(x=>{const d=document.createElement('div');d.className='msg '+(x.r==='u'?'me':'ai');d.textContent=x.t;c.appendChild(d);});}
+function context(){const s=st.set;return `Bạn là huấn luyện viên nhảy và phục hồi chức năng AI, nói tiếng Việt, giọng ấm áp, vui vẻ, ngắn gọn (tối đa 8 câu), xưng "tôi" và gọi người dùng là "${s.name}".
+Người dùng: phụ nữ trung niên, rất thích nhảy nhạc remix trẻ kiểu bar sàn. Khoảng 3 tháng trước đã mổ thay khớp vai ĐẢO NGƯỢC (reverse shoulder arthroplasty) do u tế bào khổng lồ, vai ${s.side==='P'?'PHẢI':'TRÁI'}. Góc nâng tay tối đa bên mổ đang đặt: ${s.lim} độ. Đã được phép tập nâng tay chủ động: ${s.phys?'có':'chưa'}.
+Quy tắc an toàn bắt buộc: không đưa tay bên mổ ra sau lưng (duỗi+khép+xoay trong), không chống tay đẩy người, không xách quá 1 kg bên mổ, không giật/xoay mạnh, không vượt góc giới hạn. Nhảy chủ yếu bằng chân, hông, tay bên khỏe. Không chẩn đoán, không thay đổi giới hạn do bác sĩ đặt; điều gì vượt quá thì khuyên hỏi bác sĩ/kỹ thuật viên VLTL. Dấu hiệu cần dừng và đi khám ngay: đau nhói đột ngột, cảm giác vai trật/lục cục, sưng nóng đỏ vết mổ, sốt, tê yếu tay; cấp cứu 115. Sau u tế bào khổng lồ cũng nên nhắc tái khám theo lịch.
+Các buổi tập trong app: ${S_.map(x=>x.n+' ('+durMin(x)+' phút)').join(', ')}. Lịch sáng ${s.time}, tốc độ nhạc ${s.tempo}%.
+Nhật ký 12 buổi gần nhất (ngày, buổi, phút, % hoàn thành, đau trước→sau, cảm nhận, % thời gian tay trong giới hạn nếu có camera, điểm AI chấm qua camera nếu có, ghi chú). Buổi có id les: là học với giáo viên thật trên YouTube/video:
+${st.log.slice(-12).map(l=>`${l.d} ${l.at||''}: ${l.n}, ${l.min}p, ${l.pct}%, đau ${l.pb}→${l.pa}, ${l.feel}${l.safe!=null?', tay an toàn '+l.safe+'%':''}${l.score!=null?', điểm '+l.score+' ('+l.subs+')':''}${l.note?', "'+l.note+'"':''}`).join('\n')||'(chưa có buổi nào)'}
+Hôm nay: ${dkey(new Date())}. Trả lời bằng văn bản thường, không dùng markdown.`;}
+async function askAI(q,out,toChat){if(!sample)return;let msgs;
+ if(toChat){const h=st.chat.slice(-10);msgs=[{role:'user',content:context()+'\n\n(Bắt đầu trò chuyện)'},{role:'assistant',content:'Vâng, tôi sẵn sàng.'}];h.forEach(x=>msgs.push({role:x.r==='u'?'user':'assistant',content:x.t}));}
+ else msgs=[{role:'user',content:context()+'\n\n'+q}];
+ try{const r=await sample(msgs,{cache:false,onText:({text})=>{out.textContent=text;}});out.textContent=r.text;return r.text;}
+ catch(e){out.textContent=e&&e.code==='rate_limited'?'HLV đang bận, thử lại sau một phút nhé.':'Chưa kết nối được HLV AI lúc này.';return null;}}
+$('ask').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q||!sample)return;$('q').value='';st.chat.push({r:'u',t:q});renderChat();
+ const d=document.createElement('div');d.className='msg ai';d.textContent='Đang suy nghĩ...';$('chat').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});$('askBtn').disabled=true;
+ const t=await askAI(q,d,true);$('askBtn').disabled=false;if(t){st.chat.push({r:'a',t});save();}};
+
+/* ---------- boot ---------- */
+render();fillSet();renderLessons();
+if(!window.claude){$('aiNote').textContent='HLV AI chỉ chạy khi mở app trong Claude. Các phần khác vẫn dùng bình thường.';$('askBtn').disabled=true;}
+(async()=>{if(!window.claude||!window.claude.use)return;
+ claude.use('tts').then(t=>{tts=t;}).catch(()=>{});
+ claude.use('downloads').then(d=>{dl=d;}).catch(()=>{});
+ claude.use('sample').then(s=>{sample=s;$('askBtn').disabled=!s;$('aiNote').textContent=s?'':'HLV AI chưa bật được ở đây.';}).catch(()=>{});
+ try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;uid=await u.id();db=d;
+  const snap=await db.collection('data/users/'+uid).doc('state').get();const v=snap&&(snap.data?snap.data():snap);
+  if(v&&v.json){const r=JSON.parse(v.json);if(r&&r.up>(st.up||0)){st=Object.assign(st,r);try{localStorage.setItem('ncm',JSON.stringify(st))}catch(e){}render();fillSet();}}
+  else if(st.log.length)save();}catch(e){}})();
+}
+</script>
+</body>
+</html>
