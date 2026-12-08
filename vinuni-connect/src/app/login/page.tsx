@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { signIn, signUp, type FormState } from "../actions";
+import { LogoMark } from "@/components/Logo";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -12,7 +13,8 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto mt-10 max-w-sm">
-      <h1 className="text-center text-2xl font-bold text-red-700">VinUni Connect</h1>
+      <div className="mb-2 flex justify-center"><span className="rounded-2xl bg-brand p-3"><LogoMark size={40} /></span></div>
+      <h1 className="text-center text-2xl font-bold text-brand">VinUni Connect</h1>
       <p className="mt-1 text-center text-sm text-slate-500">
         Hỏi đáp, chia sẻ tài liệu, tìm bạn học, bạn dự án, co-founder.
       </p>

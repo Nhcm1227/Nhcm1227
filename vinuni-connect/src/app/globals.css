@@ -1,11 +1,19 @@
 @import "tailwindcss";
 
+/* Màu VinUni: xanh Delft + đỏ Mahogany */
+@theme {
+  --color-brand: #35426e;
+  --color-brand-soft: #e8eaf2;
+  --color-accent: #c4232a;
+  --color-accent-dark: #a01c22;
+}
+
 @layer components {
   .card { @apply rounded-xl border border-slate-200 bg-white p-4 shadow-sm; }
-  .input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600; }
-  .btn { @apply rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50; }
+  .input { @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand; }
+  .btn { @apply rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-dark disabled:opacity-50; }
   .btn-ghost { @apply rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100; }
-  .nav-link { @apply text-sm text-slate-600 hover:text-red-700; }
-  .chip { @apply rounded-full border border-slate-300 bg-white px-3 py-1 text-sm hover:border-red-600; }
-  .chip-active { @apply border-red-700 bg-red-700 text-white hover:border-red-700; }
+  .nav-link { @apply text-sm text-slate-600 hover:text-brand; }
+  .chip { @apply rounded-full border border-slate-300 bg-white px-3 py-1 text-sm hover:border-brand; }
+  .chip-active { @apply border-brand bg-brand text-white hover:border-brand; }
 }

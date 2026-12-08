@@ -21,7 +21,7 @@ export function PostCard({ post, userId, full }: { post: PostRow; userId: string
         </span>
       </div>
       <Link href={`/posts/${post.id}`}>
-        <h2 className="mt-2 text-lg font-semibold hover:text-red-700">{post.title}</h2>
+        <h2 className="mt-2 text-lg font-semibold hover:text-brand">{post.title}</h2>
       </Link>
       {post.content && (
         <p className={`mt-1 whitespace-pre-wrap text-slate-700 ${full ? "" : "line-clamp-4"}`}>{post.content}</p>
@@ -29,7 +29,7 @@ export function PostCard({ post, userId, full }: { post: PostRow; userId: string
       <div className="mt-3 flex gap-2 border-t border-slate-100 pt-2">
         <form action={toggleLike}>
           <input type="hidden" name="post_id" value={post.id} />
-          <button className={`btn-ghost ${liked ? "font-semibold text-red-700" : ""}`}>
+          <button className={`btn-ghost ${liked ? "font-semibold text-brand" : ""}`}>
             {liked ? "♥" : "♡"} {post.likes.length}
           </button>
         </form>

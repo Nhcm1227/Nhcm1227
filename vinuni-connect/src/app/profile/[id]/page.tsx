@@ -20,7 +20,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
     <div className="space-y-4">
       <section className="card">
         <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-700 text-2xl font-bold text-white">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-2xl font-bold text-white">
             {profile.full_name.charAt(0).toUpperCase() || "?"}
           </div>
           <div>
@@ -35,7 +35,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
         {isMe && (
           <details className="mt-4">
-            <summary className="cursor-pointer text-sm text-red-700">Chỉnh sửa hồ sơ</summary>
+            <summary className="cursor-pointer text-sm text-brand">Chỉnh sửa hồ sơ</summary>
             <form action={updateProfile} className="mt-3 space-y-2">
               <input name="full_name" defaultValue={profile.full_name} placeholder="Họ tên" className="input" required maxLength={100} />
               <div className="flex gap-2">

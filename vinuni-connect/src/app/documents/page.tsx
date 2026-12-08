@@ -51,7 +51,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
           <div className="text-2xl">📄</div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              {d.course_code && <span className="rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">{d.course_code}</span>}
+              {d.course_code && <span className="rounded bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">{d.course_code}</span>}
               <span className="font-semibold">{d.title}</span>
             </div>
             {d.description && <p className="mt-1 text-sm text-slate-600">{d.description}</p>}

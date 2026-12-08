@@ -8,21 +8,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a shipped student app, friendly and quick, not a landing page
+/* VOICE: a shipped student app, friendly and quick, in the university's own colours
    IDEA: the campus noticeboard in your pocket, cards pinned by topic
    PICTURE: the working app itself; the dating card stack is the hero moment
-   COLOUR and TYPE: university red dominant, white field, rose accent for dating; Be Vietnam Pro
+   COLOUR and TYPE: Delft blue #35426E dominant, Mahogany red #C4232A action colour, rose only for dating; Be Vietnam Pro
    LAYOUT: one 560px column, sticky header, bottom tab bar on phones, top tabs on wide screens */
-:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#121012);--card:light-dark(#fff,#1d1a1d);--ink:light-dark(#1b1517,#f2ecee);--mute:light-dark(#6d6367,#a99fa3);--line:light-dark(#e6e0dc,#2f2a2e);--red:#b5121b;--red2:light-dark(#fbe9ea,#3a1518);--rose:#e8456b;--rose2:light-dark(#fde8ee,#3b1824)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#121012);--card:light-dark(#fff,#1d1a1d);--ink:light-dark(#1b1517,#f2ecee);--mute:light-dark(#6d6367,#a99fa3);--line:light-dark(#e6e0dc,#2f2a2e);--red:#C4232A;--blue:#35426E;--blue2:light-dark(#e8eaf2,#262c45);--blueink:light-dark(#35426E,#b4bde0);--red2:light-dark(#fbe9ea,#3a1518);--rose:#e8456b;--rose2:light-dark(#fde8ee,#3b1824)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff}
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-bottom:3px solid var(--red)}
 .top .in{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px 16px}
-.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}.mk{width:30px;height:30px;flex:none}
 .logo b{font-weight:800;opacity:.75}
 .tabs{display:flex;gap:4px;margin-left:auto}
 .tabs a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;font-size:15px;font-weight:500;opacity:.8;display:flex;align-items:center;gap:6px}
@@ -36,16 +36,16 @@ textarea{resize:vertical}
 .btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:600;min-height:44px}
 .btn.rose{background:var(--rose)}
 .ghost{background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--mute);min-height:44px;display:inline-flex;align-items:center;gap:6px}
-.ghost:hover{background:var(--red2)}
+.ghost:hover{background:var(--blue2)}
 .ghost.liked{color:var(--red);font-weight:700}
 .row{display:flex;gap:8px;align-items:center}
 .col{display:grid;gap:10px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
-.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
 .meta{font-size:13px;color:var(--mute)}
-.tag{margin-left:auto;font-size:12px;background:var(--red2);color:var(--red);padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+.tag{margin-left:auto;font-size:12px;background:var(--blue2);color:var(--blueink);padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
 h1{font-size:26px;line-height:1.1;margin:4px 0 12px;letter-spacing:-.02em}
 h2{font-size:18px;margin:8px 0 4px;line-height:1.3}
 p{margin:6px 0}
@@ -54,7 +54,7 @@ p{margin:6px 0}
 .course{background:var(--red2);color:var(--red);font-weight:700;font-size:12px;padding:3px 8px;border-radius:6px}
 .err{color:var(--red);font-size:14px}
 /* login */
-.hero{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--red) 0 46%,var(--bg) 46%)}
+.hero{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--blue) 0 44%,var(--red) 44% 46%,var(--bg) 46%)}
 .hero .box{width:100%;max-width:400px}
 .hero .title{color:#fff;font-size:40px;font-weight:800;line-height:1.05;margin:0 0 8px;letter-spacing:-.03em}
 .hero .sub{color:#fff;opacity:.85;margin:0 0 24px}
@@ -81,10 +81,11 @@ p{margin:6px 0}
 .pair{display:flex;justify-content:center}.pair .av{width:96px;height:96px;font-size:40px;border:4px solid #fff}.pair .av+.av{margin-left:-18px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+@media(max-width:420px){.logo{font-size:18px}}
 @media(max-width:700px){
  .tabs{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  .tabs a{color:var(--mute);flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;opacity:1}
- .tabs a.on{background:none;color:var(--red);font-weight:700}
+ .tabs a.on{background:none;color:var(--blueink);font-weight:700;box-shadow:inset 0 3px 0 var(--red)}
 }
 @media(prefers-reduced-motion:reduce){.dc{transition:none}}
 </style>
@@ -143,7 +144,7 @@ const route=()=>(location.hash.slice(1)||"feed");
 
 function login(){
  return `<div class="hero"><div class="box">
- <p class="title">VinUni Connect</p><p class="sub">Hỏi đáp, chia sẻ tài liệu, tìm bạn học, bạn dự án, co-founder và… một nửa kia.</p>
+ <p class="title" style="display:flex;align-items:center;gap:12px"><svg class="mk" style="width:48px;height:48px" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="3" width="20" height="16" rx="5" fill="#fff"/><path d="M7 18v7l7-7z" fill="#fff"/><rect x="11" y="11" width="19" height="14" rx="5" fill="#C4232A" stroke="#35426E" stroke-width="1.5"/><path d="M25 24v6l-6-6z" fill="#C4232A"/></svg>VinUni Connect</p><p class="sub">Hỏi đáp, chia sẻ tài liệu, tìm bạn học, bạn dự án, co-founder và… một nửa kia.</p>
  <form class="card col" id="lf" style="padding:20px">
   <div class="seg"><button type="button" data-seg="0" class="${ui.signup?"":"on"}">Đăng nhập</button><button type="button" data-seg="1" class="${ui.signup?"on":""}">Đăng ký</button></div>
   ${ui.signup?`<input class="in-f" name="n" placeholder="Họ và tên" required>`:""}
@@ -157,9 +158,9 @@ function login(){
 function shell(body){
  const r=route();
  const tab=(k,l)=>`<a href="#${k}" class="${r===k?"on":""}">${I[k]}<span>${l}</span></a>`;
- return `<header class="top"><div class="in"><span class="logo">VinUni<b> Connect</b></span>
+ return `<header class="top"><div class="in"><span class="logo"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="3" width="20" height="16" rx="5" fill="#fff"/><path d="M7 18v7l7-7z" fill="#fff"/><rect x="11" y="11" width="19" height="14" rx="5" fill="#C4232A" stroke="#35426E" stroke-width="1.5"/><path d="M25 24v6l-6-6z" fill="#C4232A"/></svg><span>VinUni<b> Connect</b></span></span>
  <nav class="tabs">${tab("feed","Bảng tin")}${tab("docs","Tài liệu")}${tab("dating","Hẹn hò")}${tab("me","Hồ sơ")}</nav></div></header>
- <main><p class="demo">Bản demo · dữ liệu mẫu, chỉ lưu trên trình duyệt này</p>${body}</main>`;
+ <main><p class="demo">Bản demo · dữ liệu mẫu, chỉ lưu trên trình duyệt này · Dự án cộng đồng sinh viên, không phải kênh chính thức của VinUni</p>${body}</main>`;
 }
 function postCard(p,full){
  const liked=p.likes.includes(S.me.n);

@@ -81,7 +81,7 @@ export default async function DatingPage({
       )}
       {me.enabled && c && (
         <div className="card overflow-hidden p-0">
-          <div className="flex h-56 items-center justify-center bg-gradient-to-br from-pink-400 to-red-600 text-7xl font-bold text-white">
+          <div className="flex h-56 items-center justify-center bg-gradient-to-br from-accent to-brand text-7xl font-bold text-white">
             {c.full_name.charAt(0).toUpperCase()}
           </div>
           <div className="space-y-2 p-4">
