@@ -24,6 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <>
                 <Link href="/" className="nav-link">Bảng tin</Link>
                 <Link href="/documents" className="nav-link">Tài liệu</Link>
+                <Link href="/dating" className="nav-link">Hẹn hò</Link>
                 <Link href={`/profile/${user.id}`} className="nav-link">Hồ sơ</Link>
                 <form action={signOut} className="ml-auto">
                   <button className="text-sm text-slate-500 hover:text-slate-900">Đăng xuất</button>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VinUni Connect demo</title>
+<meta name="claude:search" content="Bản demo bấm thử được của một mạng xã hội cho sinh viên đại học. Người dùng đăng nhập, xem bảng tin theo chủ đề, hỏi đáp, chia sẻ tài liệu, tìm bạn học và quẹt thẻ hẹn hò để ghép đôi. Giao diện ứng dụng điện thoại màu đỏ trắng với thanh tab dưới cùng, giống Facebook kết hợp Tinder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped student app, friendly and quick, not a landing page
+   IDEA: the campus noticeboard in your pocket, cards pinned by topic
+   PICTURE: the working app itself; the dating card stack is the hero moment
+   COLOUR and TYPE: university red dominant, white field, rose accent for dating; Be Vietnam Pro
+   LAYOUT: one 560px column, sticky header, bottom tab bar on phones, top tabs on wide screens */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#121012);--card:light-dark(#fff,#1d1a1d);--ink:light-dark(#1b1517,#f2ecee);--mute:light-dark(#6d6367,#a99fa3);--line:light-dark(#e6e0dc,#2f2a2e);--red:#b5121b;--red2:light-dark(#fbe9ea,#3a1518);--rose:#e8456b;--rose2:light-dark(#fde8ee,#3b1824)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff}
+.top .in{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo b{font-weight:800;opacity:.75}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px;font-size:15px;font-weight:500;opacity:.8;display:flex;align-items:center;gap:6px}
+.tabs a.on{background:rgba(255,255,255,.18);opacity:1}
+.tabs svg{width:20px;height:20px}
+main{max-width:560px;margin:auto;padding:16px 16px 100px}
+.demo{font-size:13px;color:var(--mute);text-align:center;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.in-f,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px;font-size:16px}
+textarea{resize:vertical}
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:600;min-height:44px}
+.btn.rose{background:var(--rose)}
+.ghost{background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--mute);min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.ghost:hover{background:var(--red2)}
+.ghost.liked{color:var(--red);font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:grid;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.meta{font-size:13px;color:var(--mute)}
+.tag{margin-left:auto;font-size:12px;background:var(--red2);color:var(--red);padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+h1{font-size:26px;line-height:1.1;margin:4px 0 12px;letter-spacing:-.02em}
+h2{font-size:18px;margin:8px 0 4px;line-height:1.3}
+p{margin:6px 0}
+.foot{display:flex;gap:4px;border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+.cm{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px}
+.course{background:var(--red2);color:var(--red);font-weight:700;font-size:12px;padding:3px 8px;border-radius:6px}
+.err{color:var(--red);font-size:14px}
+/* login */
+.hero{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--red) 0 46%,var(--bg) 46%)}
+.hero .box{width:100%;max-width:400px}
+.hero .title{color:#fff;font-size:40px;font-weight:800;line-height:1.05;margin:0 0 8px;letter-spacing:-.03em}
+.hero .sub{color:#fff;opacity:.85;margin:0 0 24px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:9px;padding:9px;color:var(--mute);min-height:40px}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* dating */
+.stack{position:relative;height:min(460px,64vh);min-height:400px;margin-bottom:16px}
+.dc{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.14);touch-action:pan-y;user-select:none;transition:transform .35s ease,opacity .35s}
+.dc.back{transform:scale(.95) translateY(14px);filter:brightness(.97)}
+.dc .ph{height:62%;display:grid;place-items:center;font-size:110px;font-weight:800;color:#fff;position:relative}
+.dc .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 55%)}
+.dc .bd{padding:14px 18px}
+.dc .nm{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.stamp{position:absolute;top:24px;padding:4px 12px;border:3px solid;border-radius:10px;font-weight:800;font-size:26px;opacity:0;z-index:2;background:rgba(255,255,255,.85)}
+.stamp.y{left:20px;color:var(--rose);transform:rotate(-12deg)}.stamp.n{right:20px;color:#666;transform:rotate(12deg)}
+.acts{display:flex;justify-content:center;gap:28px}
+.round{width:68px;height:68px;border-radius:50%;border:0;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.14);display:grid;place-items:center}
+.round svg{width:30px;height:30px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{background:var(--rose2);color:var(--rose);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:500}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(40,6,16,.82);display:grid;place-items:center;padding:24px;color:#fff;text-align:center}
+.ov .big{font-size:40px;font-weight:800;line-height:1.05;margin:16px 0 8px}
+.pair{display:flex;justify-content:center}.pair .av{width:96px;height:96px;font-size:40px;border:4px solid #fff}.pair .av+.av{margin-left:-18px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+@media(max-width:700px){
+ .tabs{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabs a{color:var(--mute);flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;opacity:1}
+ .tabs a.on{background:none;color:var(--red);font-weight:700}
+}
+@media(prefers-reduced-motion:reduce){.dc{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const C={general:"Chia sẻ",question:"Hỏi đáp",study:"Tìm bạn học",exam:"Tìm bạn ôn thi",project:"Tìm bạn làm dự án",startup:"Tìm co-founder"};
+const COLORS=["#b5121b","#e8456b","#7a3cc2","#1f7a6d","#d4671a","#2f5fb3","#8a5a2b"];
+const col=s=>COLORS[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const av=(n,size)=>`<div class="av" style="background:${col(n)}${size?`;width:${size}px;height:${size}px;font-size:${size*.42}px`:""}">${esc(n.trim().split(/\s+/).pop()[0]||"?")}</div>`;
+const I={
+ feed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>',
+ docs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
+ dating:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-8-4.6-8-10.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></svg>',
+ me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="#e8456b"><path d="M12 21s-9-5.2-9-11.5A5 5 0 0 1 12 6a5 5 0 0 1 9 3.5C21 15.8 12 21 12 21z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ cm:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>'
+};
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"vừa xong":s<3600?`${Math.floor(s/60)} phút trước`:s<86400?`${Math.floor(s/3600)} giờ trước`:`${Math.floor(s/86400)} ngày trước`};
+const H=3600e3;
+const fresh=()=>({
+ me:null,
+ posts:[
+  {id:1,a:"Trần Minh Khoa",m:"Computer Science",c:"question",t:"Có ai có kinh nghiệm học COMP2030 với thầy mới không?",b:"Mình sắp đăng ký kỳ tới, muốn hỏi khối lượng bài tập và cách chấm project ạ.",at:Date.now()-2*H,likes:["Lê Thu Hà","Phạm Đức Anh"],cms:[{a:"Lê Thu Hà",b:"Bài tập hàng tuần khá nặng nhưng project tự chọn đề, vui lắm!",at:Date.now()-H}]},
+  {id:2,a:"Nguyễn Bảo Ngọc",m:"Business Administration",c:"startup",t:"Tìm co-founder kỹ thuật cho app đặt đồ ăn trong ký túc xá",b:"Mình lo phần kinh doanh và đã khảo sát 120 bạn. Cần 1 bạn code web/app, đam mê khởi nghiệp. Dự định thi VinUni Startup Challenge.",at:Date.now()-5*H,likes:["Trần Minh Khoa"],cms:[]},
+  {id:3,a:"Phạm Đức Anh",m:"Electrical Engineering",c:"exam",t:"Lập nhóm ôn thi cuối kỳ Calculus II",b:"Tối thứ 3 và thứ 5, 19h ở thư viện tầng 2. Còn 3 chỗ, comment để vào nhóm nhé.",at:Date.now()-26*H,likes:[],cms:[{a:"Võ Mai Linh",b:"Cho mình 1 chỗ với!",at:Date.now()-20*H}]},
+  {id:4,a:"Lê Thu Hà",m:"Nursing",c:"general",t:"Tuần lễ hiến máu ở sảnh tòa C, thứ 6 này",b:"Ai đi cùng thì nhắn mình, đi xong được tặng áo và bánh nhé.",at:Date.now()-50*H,likes:["Nguyễn Bảo Ngọc","Trần Minh Khoa","Võ Mai Linh"],cms:[]},
+  {id:5,a:"Võ Mai Linh",m:"Data Science",c:"project",t:"Cần 2 bạn cho dự án nghiên cứu về chất lượng không khí Hà Nội",b:"Biết Python/pandas là lợi thế. Dự án có giảng viên hướng dẫn, có thể đăng hội nghị sinh viên.",at:Date.now()-72*H,likes:["Phạm Đức Anh"],cms:[]}
+ ],
+ docs:[
+  {id:1,code:"COMP1010",t:"Tổng hợp slide + lời giải bài tập tuần 1–8",d:"Kỳ Fall, đã kiểm tra đáp án với TA.",f:"comp1010_week1-8.pdf",a:"Trần Minh Khoa",at:Date.now()-30*H},
+  {id:2,code:"MATH1020",t:"Đề thi giữa kỳ Calculus I các năm trước",d:"3 đề có lời giải chi tiết.",f:"calc1_midterms.pdf",a:"Phạm Đức Anh",at:Date.now()-80*H},
+  {id:3,code:"BUSI1010",t:"Template business plan và ví dụ đạt điểm A",d:"",f:"business_plan_template.docx",a:"Nguyễn Bảo Ngọc",at:Date.now()-120*H}
+ ],
+ dp:null,
+ cands:[
+  {n:"Hoàng Gia Hân",g:"female",m:"Psychology",y:"2027",b:"Thích đọc sách ở góc thư viện và đi cà phê cuối tuần. Đang tìm người cùng đi xem triển lãm.",i:"đọc sách, cà phê, triển lãm",back:true,ct:"@giahan.hg"},
+  {n:"Đặng Quốc Bảo",g:"male",m:"Mechanical Engineering",y:"2026",b:"Gym buổi sáng, guitar buổi tối. Nấu ăn cũng tạm ổn.",i:"gym, guitar, nấu ăn",back:true,ct:"Zalo 09xx xxx 123"},
+  {n:"Bùi Khánh Linh",g:"female",m:"Computer Science",y:"2028",b:"Hackathon, mèo và trà sữa ít đường.",i:"hackathon, mèo, trà sữa",back:false,ct:""},
+  {n:"Ngô Thành Đạt",g:"male",m:"Finance",y:"2027",b:"Chạy bộ quanh hồ mỗi sáng, muốn tìm bạn chạy cùng rồi biết đâu…",i:"chạy bộ, đầu tư, du lịch",back:false,ct:""},
+  {n:"Lý An Nhiên",g:"female",m:"Nursing",y:"2026",b:"Hay cười, thích nghe nhạc indie và đi phượt.",i:"indie, phượt, chụp ảnh",back:true,ct:"@an.nhien.ly"}
+ ],
+ swiped:[],matches:[],blocked:[]
+});
+let S;try{S=JSON.parse(localStorage.getItem("vc-demo"))}catch(e){}
+if(!S||!S.posts)S=fresh();
+const save=()=>{try{localStorage.setItem("vc-demo",JSON.stringify(S))}catch(e){}};
+let ui={cat:"",q:"",dq:"",post:null,signup:false,editDating:false,editMe:false,matchWith:null};
+const app=document.getElementById("app");
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2400)};
+const route=()=>(location.hash.slice(1)||"feed");
+
+function login(){
+ return `<div class="hero"><div class="box">
+ <p class="title">VinUni Connect</p><p class="sub">Hỏi đáp, chia sẻ tài liệu, tìm bạn học, bạn dự án, co-founder và… một nửa kia.</p>
+ <form class="card col" id="lf" style="padding:20px">
+  <div class="seg"><button type="button" data-seg="0" class="${ui.signup?"":"on"}">Đăng nhập</button><button type="button" data-seg="1" class="${ui.signup?"on":""}">Đăng ký</button></div>
+  ${ui.signup?`<input class="in-f" name="n" placeholder="Họ và tên" required>`:""}
+  <input class="in-f" name="e" type="email" placeholder="ten@vinuni.edu.vn" required>
+  <input class="in-f" name="p" type="password" placeholder="Mật khẩu" required>
+  <p class="err" id="lerr" role="alert"></p>
+  <button class="btn">${ui.signup?"Tạo tài khoản":"Đăng nhập"}</button>
+  <p class="meta" style="text-align:center">Chỉ dành cho email @vinuni.edu.vn. Bản demo: mật khẩu nào cũng được.</p>
+ </form></div></div>`;
+}
+function shell(body){
+ const r=route();
+ const tab=(k,l)=>`<a href="#${k}" class="${r===k?"on":""}">${I[k]}<span>${l}</span></a>`;
+ return `<header class="top"><div class="in"><span class="logo">VinUni<b> Connect</b></span>
+ <nav class="tabs">${tab("feed","Bảng tin")}${tab("docs","Tài liệu")}${tab("dating","Hẹn hò")}${tab("me","Hồ sơ")}</nav></div></header>
+ <main><p class="demo">Bản demo · dữ liệu mẫu, chỉ lưu trên trình duyệt này</p>${body}</main>`;
+}
+function postCard(p,full){
+ const liked=p.likes.includes(S.me.n);
+ return `<article class="card">
+ <div class="row">${av(p.a)}<div><b>${esc(p.a)}</b><div class="meta">${esc(p.m)} · ${ago(p.at)}</div></div><span class="tag">${C[p.c]}</span></div>
+ <h2><a href="#feed" data-open="${p.id}" style="color:inherit;text-decoration:none">${esc(p.t)}</a></h2>
+ ${p.b?`<p style="white-space:pre-wrap${full?"":";display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"}">${esc(p.b)}</p>`:""}
+ <div class="foot"><button class="ghost ${liked?"liked":""}" data-like="${p.id}">${liked?"♥":"♡"} ${p.likes.length}</button>
+ <button class="ghost" data-open="${p.id}">${I.cm} ${p.cms.length} bình luận</button></div></article>`;
+}
+function feed(){
+ if(ui.post){
+  const p=S.posts.find(x=>x.id===ui.post);
+  return `<button class="ghost" data-back>← Bảng tin</button>${postCard(p,true)}
+  <section class="card"><b>Bình luận</b>
+  ${p.cms.map(c=>`<div class="cm"><div class="row" style="gap:6px"><b style="font-size:14px">${esc(c.a)}</b><span class="meta">${ago(c.at)}</span></div><p style="font-size:15px;margin:2px 0 0">${esc(c.b)}</p></div>`).join("")||`<p class="meta">Chưa có bình luận. Hãy trả lời đầu tiên!</p>`}
+  <form id="cf" class="row" style="margin-top:12px"><input class="in-f" name="b" placeholder="Viết bình luận…" required><button class="btn">Gửi</button></form></section>`;
+ }
+ const q=ui.q.toLowerCase();
+ const list=S.posts.filter(p=>(!ui.cat||p.c===ui.cat)&&(!q||(p.t+" "+p.b).toLowerCase().includes(q))).sort((a,b)=>b.at-a.at);
+ return `<form id="pf" class="card col">
+  <div class="row"><select name="c" style="width:auto">${Object.entries(C).map(([k,v])=>`<option value="${k}" ${ui.cat===k?"selected":""}>${v}</option>`).join("")}</select>
+  <input class="in-f" name="t" placeholder="Bạn muốn hỏi / chia sẻ gì?" required maxlength="200"></div>
+  <textarea name="b" rows="2" placeholder="Chi tiết: môn học, thời gian, kỹ năng cần tìm…"></textarea>
+  <div style="text-align:right"><button class="btn">Đăng</button></div></form>
+ <input class="in-f" id="q" placeholder="Tìm bài viết…" value="${esc(ui.q)}" style="margin-bottom:12px">
+ <div class="chips"><button class="chip ${ui.cat?"":"on"}" data-cat="">Tất cả</button>${Object.entries(C).map(([k,v])=>`<button class="chip ${ui.cat===k?"on":""}" data-cat="${k}">${v}</button>`).join("")}</div>
+ ${list.map(p=>postCard(p)).join("")||`<p class="meta" style="text-align:center;padding:40px 0">Không có bài viết nào khớp.</p>`}`;
+}
+function docs(){
+ const q=ui.dq.toLowerCase();
+ const list=S.docs.filter(d=>!q||(d.code+" "+d.t+" "+d.d).toLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
+ return `<form id="df" class="card col"><b>Chia sẻ tài liệu</b>
+  <div class="row"><input class="in-f" name="code" placeholder="Mã môn" style="width:130px" maxlength="20"><input class="in-f" name="t" placeholder="Tiêu đề" required></div>
+  <textarea name="d" rows="2" placeholder="Mô tả (kỳ học, giảng viên…)"></textarea>
+  <input type="file" name="f" required style="font-size:14px">
+  <div style="text-align:right"><button class="btn">Tải lên</button></div></form>
+ <input class="in-f" id="dq" placeholder="Tìm theo mã môn, tiêu đề…" value="${esc(ui.dq)}" style="margin-bottom:12px">
+ ${list.map(d=>`<div class="card"><div class="row" style="align-items:flex-start">
+  <div style="flex:1">${d.code?`<span class="course">${esc(d.code)}</span> `:""}<b>${esc(d.t)}</b>
+  ${d.d?`<p class="meta" style="font-size:14px">${esc(d.d)}</p>`:""}<p class="meta">${esc(d.a)} · ${ago(d.at)} · ${esc(d.f)}</p></div>
+  <button class="btn" data-dl>Tải về</button></div></div>`).join("")||`<p class="meta" style="text-align:center">Không tìm thấy tài liệu.</p>`}`;
+}
+const GN={male:"Nam",female:"Nữ",other:"Khác"};
+function dating(){
+ const d=S.dp;
+ if(!d||ui.editDating) return `<form id="dpf" class="card col">
+  <h1>${d?"Cài đặt hẹn hò":"Tham gia hẹn hò"}</h1>
+  <p class="meta" style="font-size:15px">Hồ sơ hẹn hò tách riêng hồ sơ chính. Chỉ người cũng bật hẹn hò mới thấy bạn, và liên hệ chỉ hiện khi <b>cả hai cùng thích nhau</b>.</p>
+  <div class="row"><label style="flex:1;font-size:14px">Tôi là<select name="g">${["male","female","other"].map(k=>`<option value="${k}" ${d?.g===k?"selected":""}>${GN[k]}</option>`).join("")}</select></label>
+  <label style="flex:1;font-size:14px">Muốn gặp<select name="w">${[["female","Nữ"],["male","Nam"],["everyone","Tất cả"]].map(([k,v])=>`<option value="${k}" ${d?.w===k?"selected":""}>${v}</option>`).join("")}</select></label></div>
+  <textarea name="b" rows="3" maxlength="500" placeholder="Giới thiệu bản thân…">${esc(d?.b||"")}</textarea>
+  <input class="in-f" name="i" placeholder="Sở thích, cách nhau dấu phẩy" value="${esc(d?.i||"")}">
+  <input class="in-f" name="ct" placeholder="Liên hệ khi ghép đôi (Instagram / Zalo)" value="${esc(d?.ct||"")}">
+  <label class="row" style="font-size:14px"><input type="checkbox" name="a" required ${d?"checked":""} style="width:20px;height:20px"> Tôi xác nhận đã đủ 18 tuổi</label>
+  <div class="row" style="justify-content:flex-end">${d?`<button type="button" class="ghost" data-cancel>Huỷ</button>`:""}<button class="btn rose">Bắt đầu khám phá</button></div></form>`;
+ const pool=S.cands.filter(c=>!S.swiped.includes(c.n)&&!S.blocked.includes(c.n)&&(d.w==="everyone"||c.g===d.w));
+ const card=(c,back)=>`<div class="dc ${back?"back":""}" ${back?"":'id="top"'}>
+  <span class="stamp y">THÍCH</span><span class="stamp n">BỎ QUA</span>
+  <div class="ph" style="background:linear-gradient(150deg,${col(c.n)},#2a0a12)">${esc(c.n.split(" ").pop()[0])}</div>
+  <div class="bd"><div class="nm">${esc(c.n.split(" ").slice(-2).join(" "))}</div><div class="meta">${GN[c.g]} · ${esc(c.m)} · Khoá ${esc(c.y)}</div>
+  <p style="font-size:15px">${esc(c.b)}</p><div class="pills">${c.i.split(",").map(t=>`<span class="pill">${esc(t.trim())}</span>`).join("")}</div></div></div>`;
+ return `<div class="row" style="margin-bottom:8px"><h1 style="margin:0">Hẹn hò</h1><span style="margin-left:auto"></span>
+  <button class="ghost" data-matches>Đã ghép (${S.matches.length})</button><button class="ghost" data-edit>Cài đặt</button></div>
+ ${ui.showMatches?matches():pool.length?`<div class="stack">${pool[1]?card(pool[1],true):""}${card(pool[0])}</div>
+ <div class="acts"><button class="round" data-sw="0" aria-label="Bỏ qua">${I.x}</button><button class="round" data-sw="1" aria-label="Thích">${I.heart}</button></div>
+ <p class="meta" style="text-align:center">Vuốt thẻ sang phải để thích, sang trái để bỏ qua</p>`
+ :`<div class="card" style="text-align:center;padding:48px 16px"><b>Bạn đã xem hết mọi người</b><p class="meta">Quay lại sau nhé. Ở bản demo, bấm để xem lại từ đầu.</p><button class="btn rose" data-reset>Xem lại</button></div>`}`;
+}
+function matches(){
+ const list=S.matches.filter(n=>!S.blocked.includes(n)).map(n=>S.cands.find(c=>c.n===n));
+ return `<button class="ghost" data-matches>← Khám phá</button>
+ ${list.map(c=>`<div class="card"><div class="row">${av(c.n,52)}<div><b>${esc(c.n)}</b><div class="meta">${esc(c.m)} · Khoá ${esc(c.y)}</div></div></div>
+  <p style="font-size:15px">${esc(c.b)}</p>
+  <p style="background:var(--rose2);border-radius:10px;padding:8px 10px;font-size:14px">Liên hệ: <b>${esc(c.ct||"chưa để")}</b></p>
+  <details><summary>Huỷ ghép / chặn / báo cáo</summary><div class="row" style="margin-top:8px"><button class="ghost" data-block="${esc(c.n)}" style="color:var(--red)">Huỷ ghép & chặn</button><button class="ghost" data-report="${esc(c.n)}">Báo cáo</button></div></details></div>`).join("")
+ ||`<div class="card" style="text-align:center;padding:40px 16px"><b>Chưa ghép đôi với ai</b><p class="meta">Khi hai người cùng thích nhau, thông tin liên hệ sẽ hiện ở đây.</p></div>`}`;
+}
+function me(){
+ const m=S.me,mine=S.posts.filter(p=>p.a===m.n);
+ return `<section class="card"><div class="row" style="gap:14px">${av(m.n,64)}<div><h1 style="margin:0;font-size:22px">${esc(m.n)}</h1><div class="meta">${esc([m.major,m.year&&"Khoá "+m.year].filter(Boolean).join(" · ")||"Sinh viên VinUni")}</div><div class="meta">${esc(m.e)}</div></div></div>
+ ${m.bio?`<p>${esc(m.bio)}</p>`:""}
+ ${ui.editMe?`<form id="mf" class="col" style="margin-top:12px"><input class="in-f" name="n" value="${esc(m.n)}" required>
+  <div class="row"><input class="in-f" name="major" placeholder="Ngành" value="${esc(m.major||"")}"><input class="in-f" name="year" placeholder="Khoá" value="${esc(m.year||"")}" style="width:110px"></div>
+  <textarea name="bio" rows="3" placeholder="Giới thiệu, kỹ năng, đang tìm gì…">${esc(m.bio||"")}</textarea><div style="text-align:right"><button class="btn">Lưu</button></div></form>`
+ :`<div class="row" style="margin-top:8px"><button class="ghost" data-editme>Chỉnh sửa hồ sơ</button><button class="ghost" data-logout style="margin-left:auto">Đăng xuất</button><button class="ghost" data-wipe>Xoá dữ liệu demo</button></div>`}</section>
+ <h2>Bài viết của bạn</h2>${mine.map(p=>postCard(p)).join("")||`<p class="meta">Chưa có bài viết. Đăng bài đầu tiên ở Bảng tin!</p>`}`;
+}
+function overlay(){
+ const c=S.cands.find(x=>x.n===ui.matchWith);
+ return `<div class="ov"><div><div class="pair">${av(S.me.n,96)}${av(c.n,96)}</div><div class="big">Hai bạn đã thích nhau!</div>
+ <p>Bạn và ${esc(c.n)} đã ghép đôi. Liên hệ: <b>${esc(c.ct)}</b></p><button class="btn rose" data-closeov style="margin-top:12px">Tiếp tục khám phá</button></div></div>`;
+}
+function render(){
+ if(!S.me){app.innerHTML=login();return}
+ const r=route();
+ app.innerHTML=shell(r==="docs"?docs():r==="dating"?dating():r==="me"?me():feed())+(ui.matchWith?overlay():"");
+ if(r==="dating")bindDrag();
+}
+function doSwipe(like){
+ const top=document.getElementById("top");if(!top)return;
+ const pool=S.cands.filter(c=>!S.swiped.includes(c.n)&&!S.blocked.includes(c.n)&&(S.dp.w==="everyone"||c.g===S.dp.w));
+ const c=pool[0];
+ top.style.transform=`translateX(${like?140:-140}%) rotate(${like?24:-24}deg)`;top.style.opacity=0;
+ S.swiped.push(c.n);
+ if(like&&c.back){S.matches.push(c.n);ui.matchWith=c.n}
+ save();setTimeout(render,280);
+}
+function bindDrag(){
+ const t=document.getElementById("top");if(!t)return;
+ let x0=null,dx=0;
+ t.addEventListener("pointerdown",e=>{x0=e.clientX;t.setPointerCapture(e.pointerId);t.style.transition="none"});
+ t.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;t.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+  t.querySelector(".y").style.opacity=Math.max(0,dx/120);t.querySelector(".n").style.opacity=Math.max(0,-dx/120)});
+ const end=()=>{if(x0===null)return;x0=null;t.style.transition="";if(Math.abs(dx)>110)doSwipe(dx>0);else{t.style.transform="";t.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0)}dx=0};
+ t.addEventListener("pointerup",end);t.addEventListener("pointercancel",end);
+}
+app.addEventListener("click",e=>{
+ const b=e.target.closest("[data-seg],[data-like],[data-open],[data-back],[data-cat],[data-dl],[data-sw],[data-edit],[data-cancel],[data-matches],[data-reset],[data-block],[data-report],[data-editme],[data-logout],[data-wipe],[data-closeov]");
+ if(!b)return;const d=b.dataset;
+ if("seg" in d)ui.signup=d.seg==="1";
+ else if(d.like){const p=S.posts.find(x=>x.id==d.like),i=p.likes.indexOf(S.me.n);i<0?p.likes.push(S.me.n):p.likes.splice(i,1);save()}
+ else if(d.open){e.preventDefault();ui.post=+d.open;location.hash="feed";scrollTo(0,0)}
+ else if("back" in d)ui.post=null;
+ else if("cat" in d)ui.cat=d.cat;
+ else if("dl" in d){toast("Bản demo: bản thật sẽ tải file về máy");return}
+ else if(d.sw){doSwipe(d.sw==="1");return}
+ else if("edit" in d){ui.editDating=true;ui.showMatches=false}
+ else if("cancel" in d)ui.editDating=false;
+ else if("matches" in d)ui.showMatches=!ui.showMatches;
+ else if("reset" in d)S.swiped=S.swiped.filter(n=>S.matches.includes(n));
+ else if(d.block){S.blocked.push(d.block);save();toast("Đã huỷ ghép và chặn")}
+ else if(d.report){S.blocked.push(d.report);save();toast("Đã gửi báo cáo cho quản trị viên và chặn người này")}
+ else if("editme" in d)ui.editMe=true;
+ else if("logout" in d){S.me=null;save()}
+ else if("wipe" in d){S=fresh();save();ui={...ui,post:null,matchWith:null}}
+ else if("closeov" in d)ui.matchWith=null;
+ save();render();
+});
+app.addEventListener("submit",e=>{
+ e.preventDefault();const f=new FormData(e.target),g=k=>String(f.get(k)||"").trim();
+ switch(e.target.id){
+  case "lf":{const em=g("e").toLowerCase();
+   if(!em.endsWith("@vinuni.edu.vn")){document.getElementById("lerr").textContent="Chỉ chấp nhận email @vinuni.edu.vn";return}
+   const nm=g("n")||em.split("@")[0].replace(/[._]/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+   S.me={n:nm,e:em,major:"",year:"",bio:""};location.hash="feed";break}
+  case "pf":S.posts.push({id:Date.now(),a:S.me.n,m:S.me.major||"Sinh viên VinUni",c:g("c"),t:g("t"),b:g("b"),at:Date.now(),likes:[],cms:[]});toast("Đã đăng bài");break;
+  case "cf":S.posts.find(x=>x.id===ui.post).cms.push({a:S.me.n,b:g("b"),at:Date.now()});break;
+  case "df":{const file=f.get("f");S.docs.push({id:Date.now(),code:g("code").toUpperCase(),t:g("t"),d:g("d"),f:file&&file.name||"tai-lieu",a:S.me.n,at:Date.now()});toast("Đã chia sẻ tài liệu");break}
+  case "dpf":S.dp={g:g("g"),w:g("w"),b:g("b"),i:g("i"),ct:g("ct")};ui.editDating=false;scrollTo(0,0);break;
+  case "mf":{const old=S.me.n;S.me={...S.me,n:g("n"),major:g("major"),year:g("year"),bio:g("bio")};S.posts.forEach(p=>{if(p.a===old){p.a=S.me.n;p.m=S.me.major||p.m}});ui.editMe=false;break}
+ }
+ save();render();
+});
+app.addEventListener("input",e=>{
+ if(e.target.id==="q"||e.target.id==="dq"){const id=e.target.id,pos=e.target.selectionStart;ui[id]=e.target.value;render();const n=document.getElementById(id);n.focus();n.setSelectionRange(pos,pos)}
+});
+addEventListener("hashchange",()=>{ui.post=null;ui.showMatches=false;render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
