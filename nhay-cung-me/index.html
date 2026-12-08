@@ -58,7 +58,7 @@ section[hidden]{display:none}
 .day.today{outline:2px solid var(--gold)}
 .plan li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .plan li .t{font-weight:900;font-size:20px;white-space:nowrap}
-ul.plan{list-style:none;margin:0;padding:0}
+ul.plan{list-style:none;margin:14px 0;padding:4px 18px}
 .pain{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;padding:5px 0}
 .pain .bar{position:relative;height:14px;background:#ffffff14;border-radius:8px}
 .pain .bar i{position:absolute;top:0;height:14px;border-radius:8px}
@@ -132,9 +132,9 @@ input[type=range]{width:100%;accent-color:var(--pink);height:36px}
 <section id="v-home">
   <div class="card hero">
     <p class="sub" id="todayLbl"></p>
-    <h2 id="todayTitle" style="font-size:28px">Buổi sáng hôm nay</h2>
+    <h2 id="todayTitle" style="font-size:28px">Buổi nhảy hôm nay</h2>
     <div id="todayList"></div>
-    <div class="row" style="margin-top:12px"><button class="btn" id="startToday">Bắt đầu tập</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="startToday">Nhảy ngay</button></div>
   </div>
   <div id="adapt"></div>
   <div class="card">
@@ -159,7 +159,10 @@ input[type=range]{width:100%;accent-color:var(--pink);height:36px}
 </section>
 
 <section id="v-dance" hidden>
-  <h2 style="margin-top:18px">Học với giáo viên thật</h2>
+  <h2 style="margin-top:18px">Buổi nhảy remix 30 phút</h2>
+  <p class="sub">Trộn liên tục các bài remix hot TikTok, có khởi động và thả lỏng, AI chấm điểm cả buổi.</p>
+  <div class="grid" id="mixList2" style="margin:12px 0 8px"></div>
+  <h2 style="margin-top:26px">Học từng bài với giáo viên thật</h2>
   <p class="sub">Mẹ xem giáo viên thật trên YouTube và nhảy theo. Camera AI nhìn mẹ để chấm điểm nhịp, biên độ và độ an toàn của tay bên mổ. Dưới mỗi bài có ghi chú biên độ riêng cho vai của mẹ.</p>
   <div id="webNote"></div>
   <div class="card">
@@ -182,24 +185,25 @@ input[type=range]{width:100%;accent-color:var(--pink);height:36px}
 </section>
 
 <section id="v-plan" hidden>
-  <h2 style="margin-top:18px">Lịch tập buổi sáng</h2>
+  <h2 style="margin-top:18px">Lịch nhảy 30 phút</h2>
+  <p class="sub">Mỗi buổi 30 phút: 3 phút khởi động với biên đạo AI, khoảng 24 phút nhảy liên tục các bài remix hot TikTok với giáo viên thật, rồi 3 phút thả lỏng. Thứ tự bài trộn ngẫu nhiên mỗi lần.</p>
+  <ul class="plan card" id="planList"></ul>
+  <div class="grid" id="mixList"></div>
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <div><p class="sub">Giờ tập mỗi sáng</p><p style="font-size:30px;font-weight:900" id="planTime">06:30</p></div>
+      <div><p class="sub">Giờ nhảy mỗi ngày</p><p style="font-size:30px;font-weight:900" id="planTime">17:30</p></div>
       <button class="btn sm" id="ics">Thêm nhắc lịch vào điện thoại</button>
     </div>
     <p class="sub" id="icsMsg"></p>
   </div>
-  <ul class="plan card" id="planList"></ul>
   <div class="card">
-    <h3>Tiến độ 4 tuần</h3>
+    <h3>Lên dần tới 30 phút trọn vẹn</h3>
     <ul style="margin:8px 0 0;padding-left:20px">
-      <li><b>Tuần 1:</b> tốc độ 85%, ưu tiên Khởi động sàn và Buổi sáng nhẹ.</li>
-      <li><b>Tuần 2:</b> tốc độ 90%, thêm Remix nhẹ nhàng.</li>
-      <li><b>Tuần 3:</b> tốc độ 95%, tập cơ chân 3 buổi/tuần.</li>
-      <li><b>Tuần 4:</b> tốc độ 100%, thử Bar sàn cực cháy nếu đau sau tập không quá 3/10.</li>
+      <li><b>Tuần 1:</b> video ở tốc độ 0.75x. Mệt thì bấm Kết thúc sớm, app vẫn lưu điểm.</li>
+      <li><b>Tuần 2:</b> tốc độ 1x, nghỉ uống nước giữa các bài.</li>
+      <li><b>Tuần 3–4:</b> nhảy đủ 30 phút nếu đau sau tập không quá 3/10.</li>
     </ul>
-    <p class="sub" style="margin-top:8px">Chỉ lên tuần sau khi tuần này tập xong mà vai không đau thêm. Đau tăng thì quay lại tuần trước.</p>
+    <p class="sub" style="margin-top:8px">Vai đau tăng thì quay lại mức của tuần trước. Chủ nhật là ngày nghỉ.</p>
   </div>
 </section>
 
@@ -274,7 +278,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:36px}
   <input type="range" id="sTempo" min="75" max="110" step="5">
   <label class="f" for="sVol">Âm lượng nhạc</label>
   <input type="range" id="sVol" min="0" max="100">
-  <label class="f" for="sTime">Giờ tập buổi sáng</label>
+  <label class="f" for="sTime">Giờ nhảy mỗi ngày (để nhắc lịch)</label>
   <input type="time" id="sTime">
   <label class="f">Giọng biên đạo đọc động tác</label>
   <div class="row"><button class="chip" id="sVoice">Bật giọng đọc</button></div>
@@ -338,7 +342,7 @@ input[type=range]{width:100%;accent-color:var(--pink);height:36px}
     </div>
   </div>
   <div class="lctl">
-    <button class="btn alt" id="lSpeed">Tốc độ 1x</button><button class="btn alt" id="lMir">Soi gương: bật</button><button class="btn alt" id="lLoop">Lặp đoạn khó</button><button class="btn alt" id="lBpm">Nhịp 120</button>
+    <button class="btn alt" id="lSpeed">Tốc độ 1x</button><button class="btn alt" id="lMir">Soi gương: bật</button><button class="btn alt" id="lLoop">Lặp đoạn khó</button><button class="btn alt" id="lBpm">Nhịp 120</button><button class="btn pink" id="lNext" hidden>Bài tiếp</button>
   </div>
 </div>
 <audio id="aud" loop></audio>
@@ -372,21 +376,35 @@ const M={
  nang:{n:'Nâng tay ra trước (đã được phép)',tip:'Chỉ nâng tới giới hạn đã đặt, thật chậm, khuỷu hơi cong.',len:8,f:[{aA:4,aE:10},{aA:40,aE:10},{aA:999,aE:10},{aA:999,aE:10},{aA:40,aE:10},{aA:4,aE:10},{aA:4,aE:10},{aA:4,aE:10}],rep:1,phys:1}
 };
 const S_ = [
- {id:'khoi',k:'d',n:'Khởi động sàn',d:'Nhẹ nhàng làm nóng người, hợp cho tuần đầu.',bpm:96,en:1,lv:'Dễ',seq:[['tho',2],['nhun',4],['march',4],['hong',4],['step',4],['shim',2],['song',4],['vong',4],['nhun',2],['tho',2]],r:2},
+ {id:'khoi',k:'x',n:'Khởi động sàn',d:'Nhẹ nhàng làm nóng người.',bpm:96,en:1,lv:'Dễ',seq:[['tho',2],['nhun',4],['march',4],['hong',4],['step',4],['shim',2],['song',4],['vong',4],['nhun',2],['tho',2]],r:1},
  {id:'nhe',k:'d',n:'Remix nhẹ nhàng',d:'Nhạc remix vui tai, bước chân và lắc hông là chính.',bpm:108,en:2,lv:'Vừa',seq:[['nhun',2],['step',4],['hong',4],['guot',4],['vstep',4],['song',4],['chi',4],['vong',4],['vine',4],['step',4],['shim',4],['chi',4],['nhun',4]],r:2,end:[['tho',2]]},
  {id:'bar',k:'d',n:'Bar sàn cực cháy',d:'Nhạc dồn trống, có đoạn "drop" như ở bar. Tay bên mổ vẫn thấp.',bpm:122,en:3,lv:'Khi đã quen',seq:[['nhun',4],['step',4],['chi',4],['hong',4],['vstep',4],['guot',4],['shim',4],['vine',4],['song',4],['chi',4],['vong',4],['march',4]],r:2,end:[['nhun',2],['tho',4]]},
- {id:'tha',k:'d',n:'Thả lỏng cuối ngày',d:'Nhịp chậm, hít thở, xoay hông, giãn cổ.',bpm:88,en:1,lv:'Dễ',seq:[['tho',4],['co',4],['vong',4],['song',4],['nhun',4],['tho',4]],r:2},
- {id:'sang',k:'m',n:'Buổi sáng 12 phút',d:'Thở, cổ, dậm chân, ngồi xổm, nhón gót, bả vai. Mỗi sáng một lần.',bpm:92,en:1,lv:'Mỗi ngày',seq:[['tho',4],['co',4],['march',8],['vong',4],['squat',8],['got',8],['bavai',6],['nhun',6],['march',8],['tho',4]],r:2},
+ {id:'tha',k:'x',n:'Thả lỏng',d:'Nhịp chậm, hít thở, xoay hông, giãn cổ.',bpm:88,en:1,lv:'Dễ',seq:[['nhun',2],['song',4],['vong',4],['co',4],['tho',6]],r:1},
  {id:'chan',k:'m',n:'Chân & mông chắc khỏe',d:'Cơ chân khỏe giúp nhảy bền, đứng vững, đỡ phải dùng tay chống.',bpm:92,en:1,lv:'Vừa',seq:[['march',4],['squat',8],['got',8],['dang',8],['goi',8],['squat',8],['got',6],['tho',4]],r:2},
  {id:'lung',k:'m',n:'Lưng, bả vai & tay nhẹ',d:'Bài nhẹ cho vai bên mổ ở mức an toàn: bả vai, khuỷu tay, thăng bằng.',bpm:88,en:1,lv:'Nhẹ',seq:[['co',4],['bavai',8],['gap',8],['nhun',4],['nang',6],['bavai',4],['tho',4]],r:2}
 ];
 const SS={};S_.forEach(s=>SS[s.id]=s);
-const PLAN={1:['sang','khoi'],2:['sang','nhe'],3:['sang','chan'],4:['sang','nhe'],5:['sang','lung'],6:['sang','bar'],0:['sang','tha']};
+const SONGS={
+ kmdhd:{v:'SU-iCjcdk98',n:'Không Môn Đăng Hộ Đối',who:'Thuận Zilo'},son:{v:'GOkTzTGej3c',n:'Son remix',who:'Thuận Zilo'},nvnt:{v:'_pTRGTHAjxA',n:'Nơi Vực Nơi Trời remix',who:'Thuận Zilo'},
+ queboi:{v:'R5f0Rf64uvM',n:'Quẻ Bói',who:'Thuận Zilo'},hoanghon:{v:'_V4__YGNbQA',n:'Hoàng Hôn remix',who:'Thuận Zilo'},thiep:{v:'HmBZqgp3K5c',n:'Thiệp Hồng Sai Tên remix',who:'Thuận Zilo'},
+ whine:{v:'HhfpY9mVQ30',n:'Whine Up remix TikTok',who:'Thuận Zilo'},manhba:{v:'EryP0l7DFj4',n:'Mạnh Bà remix',who:'Thanh Ngân'},
+ thoike:{v:'qozAuiTg9FM',n:'Thôi Kệ Đi',who:'Kalyan Zumba'},cay:{v:'8xVkXFee7zM',n:'Cay remix',who:'Kalyan Zumba'},mcqat:{v:'bn0m439LbuU',n:'Một Chút Quên Anh Thôi remix',who:'Kalyan Zumba'},
+ daddy:{v:'kbX2vYopLV0',n:'Daddy Cool remix',who:'Kalyan Zumba'},sacmoi:{v:'Qld7BA1LDxU',n:'Sắc Môi Em Hồng remix',who:'Kalyan Zumba'},itsok:{v:'8GmK9H-jYhs',n:"It's OK remix",who:'Kalyan Zumba'},
+ vuongvan:{v:'abBVhMVnFNQ',n:'Vương Vấn remix',who:'Abaila Dance Fitness'},sunny:{v:'ClNPKyayU28',n:'Sunny remix',who:'Lambiboy'},doahong:{v:'AJ-DQmR1bNI',n:'999 Đóa Hồng remix',who:'Lambiboy'},
+ mcqat2:{v:'mYVhmZBQaQs',n:'Một Chút Quên Anh Thôi remix',who:'Lambiboy'},kvtt:{v:'2g2n2Vk4Y6U',n:'Khát Vọng Tuổi Trẻ remix',who:'Hưng Kim'},nang:{v:'bFn-NRIqEhA',n:'Nắng Ấm Xa Dần remix',who:'Nhảy Trendy'}};
+const MIXES=[
+ {id:'zilo',n:'Mix Thuận Zilo',d:'Các bài zumba remix của biên đạo Thuận Zilo, mở đầu bằng bài con gửi.',first:'kmdhd',songs:['son','nvnt','queboi','hoanghon','thiep','whine','manhba']},
+ {id:'kalyan',n:'Mix Zumba nhạc Việt',d:'Zumba trên nền nhạc trẻ remix của nhóm Kalyan Love2Dance.',songs:['thoike','cay','mcqat','daddy','sacmoi','itsok']},
+ {id:'trend',n:'Mix trend TikTok',d:'Các bản remix đang hot trên TikTok, động tác dễ theo.',songs:['vuongvan','sunny','doahong','mcqat2','kvtt','nang','manhba']},
+ {id:'tron',n:'Mix trộn tất cả',d:'Trộn ngẫu nhiên tất cả các bài remix.',songs:null}];
+const MX={};MIXES.forEach(m=>MX[m.id]=m);
+const PLAN={1:'zilo',2:'kalyan',3:'trend',4:'tron',5:'zilo',6:'trend',0:null};
+const MIXAMP='Chân và hông nhảy theo giáo viên. Tay bên mổ không giơ quá giới hạn, không đưa ra sau lưng. Động tác giơ tay qua đầu: chỉ giơ tay khỏe, tay bên mổ chống eo. Không bật nhảy, không xoay người nhanh.';
 const DN=['CN','T2','T3','T4','T5','T6','T7'];
 const FEEL=['Mệt quá','Hơi mệt','Vừa sức','Vui khỏe','Tuyệt vời'];
 
 /* ---------- state ---------- */
-let st={set:{name:'Mẹ',side:'P',lim:60,tempo:90,vol:70,time:'06:30',voice:true,phys:false},log:[],chat:[],up:0};
+let st={set:{name:'Mẹ',side:'P',lim:60,tempo:90,vol:70,time:'17:30',voice:true,phys:false},log:[],chat:[],up:0};
 try{const j=JSON.parse(localStorage.getItem('ncm')||'null');if(j&&j.set)st=Object.assign(st,j);}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -408,20 +426,20 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.
 
 function durMin(s){return Math.round(totalCounts(s)*60/(s.bpm*st.set.tempo/100)/60);}
 function totalCounts(s){return 8+segs(s).reduce((a,x)=>a+x[1]*8,0);}
-function segs(s){let a=[];for(let i=0;i<s.r;i++)a=a.concat(s.seq);a=a.concat(s.end||[]);
+function segs(s){let a=[],r=s.r;if(s.k==='d'){const bpm=s.bpm*st.set.tempo/100,one=s.seq.reduce((x,y)=>x+y[1]*8,0),end=(s.end||[]).reduce((x,y)=>x+y[1]*8,0);r=Math.max(1,Math.round((30*bpm-8-end)/one));}for(let i=0;i<r;i++)a=a.concat(s.seq);a=a.concat(s.end||[]);
  return a.map(x=>(M[x[0]].phys&&!st.set.phys)?['bavai',x[1]]:x);}
 function sessCard(s){return `<button class="sess" data-s="${s.id}"><h3>${esc(s.n)}</h3><span>${esc(s.d)}</span><span><span class="tag">${durMin(s)} phút</span><span class="tag ${s.en>2?'y':'g'}">${esc(s.lv)}</span><span class="tag">${Math.round(s.bpm*st.set.tempo/100)} BPM</span></span></button>`;}
 function lastAdvice(){const L=st.log.slice(-3);if(!L.length)return null;const l=L[L.length-1];
- if(l.pa>=5||l.pa-l.pb>=2)return{c:'warn',t:`Buổi gần nhất vai đau ${l.pa}/10${l.pa>l.pb?` (tăng ${l.pa-l.pb} điểm)`:''}. Hôm nay chỉ tập Buổi sáng hoặc Thả lỏng, giảm tốc độ nhạc. Nếu đau kéo dài quá 2 giờ sau tập hoặc đau ban đêm, hãy báo bác sĩ.`};
+ if(l.pa>=5||l.pa-l.pb>=2)return{c:'warn',t:`Buổi gần nhất vai đau ${l.pa}/10${l.pa>l.pb?` (tăng ${l.pa-l.pb} điểm)`:''}. Hôm nay nghỉ, hoặc nhảy nhẹ ở tốc độ video 0.75x và dừng sớm khi mỏi. Nếu đau kéo dài quá 2 giờ sau tập hoặc đau ban đêm, hãy báo bác sĩ.`};
  if(L.length===3&&L.every(x=>x.pa<=2&&x.pa<=x.pb+0)&&st.set.tempo<100)return{c:'ok',t:`3 buổi gần đây vai không đau thêm. Có thể tăng tốc độ nhạc lên ${st.set.tempo+5}% trong Cài đặt.`};
- return{c:'ok',t:'Buổi gần nhất ổn. Cứ giữ nhịp đều mỗi sáng nhé.'};}
+ return{c:'ok',t:'Buổi gần nhất ổn. Cứ giữ đều mỗi ngày 30 phút nhé.'};}
 function render(){const s=st.set,now=new Date();
  $('hello').textContent=(now.getHours()<11?'Chào buổi sáng, ':now.getHours()<18?'Chào buổi chiều, ':'Chào buổi tối, ')+s.name;
  $('limTxt').textContent=s.lim+'°';
- const today=PLAN[now.getDay()];$('todayLbl').textContent=DN[now.getDay()]+', '+now.getDate()+'/'+(now.getMonth()+1)+' · '+s.time;
- const doneToday=st.log.filter(l=>l.d===dkey(now)).map(l=>l.id);
- $('todayList').innerHTML=today.map(id=>`<p style="font-size:18px">${doneToday.includes(id)?'✓ ':'• '}<b>${esc(SS[id].n)}</b> · ${durMin(SS[id])} phút</p>`).join('');
- $('startToday').textContent=today.every(id=>doneToday.includes(id))?'Tập thêm một bài':'Bắt đầu tập';
+ const tm=PLAN[now.getDay()]?MX[PLAN[now.getDay()]]:null;$('todayLbl').textContent=DN[now.getDay()]+', '+now.getDate()+'/'+(now.getMonth()+1)+' · 30 phút';
+ const doneToday=st.log.some(l=>l.d===dkey(now)&&(l.min||0)>=20);
+ $('todayList').innerHTML=tm?`<p style="font-size:20px"><b>${doneToday?'✓ ':''}${esc(tm.n)}</b></p><p>Khởi động 3 phút → nhảy liên tục các bài remix TikTok → thả lỏng 3 phút. AI nhìn mẹ và chấm điểm suốt buổi.</p>`:'<p style="font-size:20px"><b>Chủ nhật nghỉ ngơi</b></p><p>Cho vai và cơ nghỉ. Muốn nhảy thì chọn Mix trộn tất cả, nhẹ nhàng thôi.</p>';
+ $('startToday').textContent=doneToday?'Nhảy thêm một buổi':'Nhảy ngay';
  const a=lastAdvice();$('adapt').innerHTML=a?`<div class="${a.c}"><b>HLV gợi ý:</b> ${esc(a.t)}</div>`:'';
  const days=new Set(st.log.map(l=>l.d));const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
  let w='';for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);w+=`<div class="day ${days.has(dkey(d))?'done':''} ${dkey(d)===dkey(now)?'today':''}">${DN[d.getDay()]}<b>${d.getDate()}</b></div>`;}$('week').innerHTML=w;
@@ -432,10 +450,12 @@ function render(){const s=st.set,now=new Date();
  $('danceList').innerHTML=S_.filter(x=>x.k==='d').map(sessCard).join('');
  $('muscleList').innerHTML=S_.filter(x=>x.k==='m').map(sessCard).join('')+`<div class="card"><h3>Bài tạ nhẹ & dây kháng lực</h3><p class="sub">Chỉ thêm tạ (0,5–1 kg) hoặc dây đàn hồi cho tay bên mổ khi bác sĩ đồng ý, thường sau tuần 12 và tùy mức phẫu thuật. Hiện bài "Nâng tay ra trước" đang ${s.phys?'<b>mở</b>':'<b>khóa</b>, thay bằng Khép bả vai'}.</p></div>`;
  $('planTime').textContent=s.time;
- $('planList').innerHTML=[1,2,3,4,5,6,0].map(d=>`<li class="${d===now.getDay()?'':''}"><span class="t" style="color:${d===now.getDay()?'var(--gold)':'inherit'}">${DN[d]}</span><div><b>${s.time}</b> · ${PLAN[d].map(id=>esc(SS[id].n)+' ('+durMin(SS[id])+' phút)').join(' + ')}</div></li>`).join('');
+ $('planList').innerHTML=[1,2,3,4,5,6,0].map(d=>`<li><span class="t" style="color:${d===now.getDay()?'var(--gold)':'inherit'}">${DN[d]}</span><div>${PLAN[d]?'<b>'+esc(MX[PLAN[d]].n)+'</b> · 30 phút':'Nghỉ ngơi'}</div></li>`).join('');
+ $('mixList').innerHTML=$('mixList2').innerHTML=MIXES.map(m=>`<button class="sess" data-mix="${m.id}"><h3>${esc(m.n)}</h3><span>${esc(m.d)}</span><span><span class="tag">30 phút</span><span class="tag g">${(m.songs?m.songs.length+(m.first?1:0):Object.keys(SONGS).length)} bài remix</span></span></button>`).join('');
  renderChat();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)openPre(b.dataset.s);});
-$('startToday').onclick=()=>{const now=new Date(),done=st.log.filter(l=>l.d===dkey(now)).map(l=>l.id);const t=PLAN[now.getDay()].find(id=>!done.includes(id))||'tha';openPre(t);};
+$('startToday').onclick=()=>openPreMix(PLAN[new Date().getDay()]||'tron');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mix]');if(b)openPreMix(b.dataset.mix);});
 
 /* ---------- settings ---------- */
 function fillSet(){const s=st.set;$('sName').value=s.name;$('sLim').value=s.lim;$('sLimV').textContent=s.lim+'°';$('sTempo').value=s.tempo;$('sTempoV').textContent=s.tempo+'%';$('sVol').value=s.vol;$('sTime').value=s.time;
@@ -445,17 +465,17 @@ $('sName').oninput=e=>{st.set.name=e.target.value.trim()||'Mẹ';save();};
 $('sLim').oninput=e=>{st.set.lim=+e.target.value;$('sLimV').textContent=st.set.lim+'°';save();};
 $('sTempo').oninput=e=>{st.set.tempo=+e.target.value;$('sTempoV').textContent=st.set.tempo+'%';save();};
 $('sVol').oninput=e=>{st.set.vol=+e.target.value;if(A.master)A.master.gain.value=st.set.vol/100;$('aud').volume=st.set.vol/100;save();};
-$('sTime').onchange=e=>{st.set.time=e.target.value||'06:30';save();};
+$('sTime').onchange=e=>{st.set.time=e.target.value||'17:30';save();};
 document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{st.set.side=b.dataset.side;save();fillSet();});
 $('sVoice').onclick=()=>{st.set.voice=!st.set.voice;save();fillSet();};
 $('sPhys').onclick=()=>{st.set.phys=!st.set.phys;save();fillSet();};
 
 /* ---------- calendar reminder ---------- */
 $('ics').onclick=async()=>{const [h,m]=st.set.time.split(':');const n=new Date();const d=dkey(n).replace(/-/g,'');
- const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NhayCungMe//VI','BEGIN:VEVENT','UID:ncm-'+Date.now()+'@nhaycungme','DTSTAMP:'+d+'T000000Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT30M','RRULE:FREQ=DAILY','SUMMARY:Tập buổi sáng - Nhảy Cùng Mẹ','DESCRIPTION:Mở app Nhảy Cùng Mẹ và bấm Bắt đầu tập. Nhớ giữ tay bên mổ thấp nhé!','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Đến giờ tập rồi!','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
- try{if(dl){await dl.save({filename:'lich-tap-buoi-sang.ics',data:ics});$('icsMsg').textContent='Mở file vừa tải để thêm nhắc lịch mỗi sáng lúc '+st.set.time+'.';return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lich-tap-buoi-sang.ics';a.click();$('icsMsg').textContent='Mở file vừa tải để thêm vào lịch điện thoại.';}
- catch(e){$('icsMsg').textContent='Không tải được file. Có thể đặt báo thức '+st.set.time+' mỗi sáng trong ứng dụng Đồng hồ.';}};
+ const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NhayCungMe//VI','BEGIN:VEVENT','UID:ncm-'+Date.now()+'@nhaycungme','DTSTAMP:'+d+'T000000Z','DTSTART:'+d+'T'+h+m+'00','DURATION:PT30M','RRULE:FREQ=DAILY','SUMMARY:Nhảy remix 30 phút - Nhảy Cùng Mẹ','DESCRIPTION:Mở app Nhảy Cùng Mẹ và bấm Bắt đầu tập. Nhớ giữ tay bên mổ thấp nhé!','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Đến giờ tập rồi!','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ try{if(dl){await dl.save({filename:'lich-nhay.ics',data:ics});$('icsMsg').textContent='Mở file vừa tải để thêm nhắc lịch mỗi ngày lúc '+st.set.time+'.';return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='lich-nhay.ics';a.click();$('icsMsg').textContent='Mở file vừa tải để thêm vào lịch điện thoại.';}
+ catch(e){$('icsMsg').textContent='Không tải được file. Có thể đặt báo thức '+st.set.time+' mỗi ngày trong ứng dụng Đồng hồ.';}};
 
 /* ---------- pre-session ---------- */
 let cur=null,src='app',fileURL=null,useCam=false,taps=[];
@@ -469,11 +489,11 @@ $('srcFile').onclick=()=>{src='file';$('srcApp').setAttribute('aria-pressed',fal
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(fileURL)URL.revokeObjectURL(fileURL);fileURL=URL.createObjectURL(f);$('aud').src=fileURL;};
 $('tap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=4){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);$('fbpm').value=Math.round(60000/iv);}};
 $('camOn').onclick=()=>{useCam=!useCam;$('camOn').setAttribute('aria-pressed',useCam);};
-$('go').onclick=()=>{if(preMode==='lesson'){$('pre').hidden=true;startLesson();return;}if(src==='file'&&!fileURL){$('file').focus();return;}$('pre').hidden=true;start();};
+$('go').onclick=()=>{if(preMode==='mix'){$('pre').hidden=true;startMix();return;}if(preMode==='lesson'){$('pre').hidden=true;startLesson();return;}if(src==='file'&&!fileURL){$('file').focus();return;}$('pre').hidden=true;start();};
 
 /* ---------- music engine ---------- */
 const A={};
-const CH=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]]; // Am F C G
+const CHD=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]]; // Am F C G
 const mf=n=>440*2**((n-69)/12);
 function initAudio(){if(A.ctx)return;const c=new (window.AudioContext||window.webkitAudioContext)();A.ctx=c;
  A.master=c.createGain();A.master.gain.value=st.set.vol/100;const comp=c.createDynamicsCompressor();A.master.connect(comp);comp.connect(c.destination);
@@ -485,7 +505,7 @@ function kick(t){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.frequen
 function noise(t,type,f,v,dcy,q){const c=A.ctx,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=A.noise;fl.type=type;fl.frequency.value=f;if(q)fl.Q.value=q;env(g,t,.002,v,dcy);s.connect(fl);fl.connect(g);g.connect(A.master);s.start(t,Math.random()*.5);s.stop(t+dcy+.05);}
 function synth(t,notes,dur,v,cut,type,det){const c=A.ctx,fl=c.createBiquadFilter(),g=c.createGain();fl.type='lowpass';fl.frequency.setValueAtTime(cut,t);fl.frequency.exponentialRampToValueAtTime(cut*.35,t+dur);env(g,t,.005,v,dur);fl.connect(g);g.connect(A.duck);
  notes.forEach(n=>(det||[0]).forEach(dt=>{const o=c.createOscillator();o.type=type||'sawtooth';o.frequency.value=mf(n);o.detune.value=dt;o.connect(fl);o.start(t);o.stop(t+dur+.05);}));}
-function step(n,t){const en=A.en,bar=Math.floor(n/16),s=n%16,ph=bar%16,ch=CH[bar%4];
+function step(n,t){const en=A.en,bar=Math.floor(n/16),s=n%16,ph=bar%16,ch=CHD[bar%4];
  const brk=en===3?(ph===12||ph===13):en===2?ph===15:false;const intro=bar<1;
  if(!brk&&s%4===0)kick(t);
  if(brk&&ph===13&&s%(s>=8?1:2)===0)noise(t,'bandpass',1800,.12+.02*(s/16),.08,1); // snare roll
@@ -553,10 +573,11 @@ $('pSlow').onclick=()=>{if(!P||P.src!=='app')return;const c=clock();P.bpm*=.92;A
 $('pStop').onclick=()=>finish(true);
 function stopAll(){clearInterval(A.iv);if(A.ctx&&A.ctx.state==="running")A.ctx.suspend();$('aud').pause();cancelAnimationFrame(raf);stopCam();}
 function finish(early){if(!P)return;const c=clock();P.frames=SCR.frames&&P.camOK?SCR.frames:0;P.safe=SCR.sum?SCR.sum.s:0;P.score=P.frames?SCR.total():null;P.subs=P.frames?SCR.subs():null;stopAll();P.done=Math.min(1,c/P.tot);P.min=Math.max(1,Math.round((Date.now()-P.started)/60000));$('player').hidden=true;
+ if(CH){chainStage(early);return;}
  if(!early)speak('Tuyệt vời! Xong buổi tập rồi.'+(P.score!=null?' Mẹ được '+P.score+' điểm.':''));
  openPost();}
 function openPost(){
- $('postInfo').innerHTML=esc(`${P.s.n} · ${P.min} phút`+(P.s.id.startsWith('les:')?'':` · hoàn thành ${Math.round(P.done*100)}%`)+(P.frames?` · tay bên mổ trong giới hạn ${Math.round(P.safe/P.frames*100)}% thời gian`:''))+(P.score!=null?`<div class="card" style="text-align:center"><div class="big" style="color:var(--gold)">${P.score}</div><div>${'★'.repeat(Math.max(1,Math.round(P.score/20)))}${'☆'.repeat(5-Math.max(1,Math.round(P.score/20)))} điểm AI chấm</div><div style="margin-top:10px;text-align:left">${subsHTML(P.subs)}</div></div>`:'');
+ $('postInfo').innerHTML=esc(`${P.s.n} · ${P.min} phút`+(/^(les|mix):/.test(P.s.id)?'':` · hoàn thành ${Math.round(P.done*100)}%`)+(P.frames?` · tay bên mổ trong giới hạn ${Math.round(P.safe/P.frames*100)}% thời gian`:''))+(P.score!=null?`<div class="card" style="text-align:center"><div class="big" style="color:var(--gold)">${P.score}</div><div>${'★'.repeat(Math.max(1,Math.round(P.score/20)))}${'☆'.repeat(5-Math.max(1,Math.round(P.score/20)))} điểm AI chấm</div><div style="margin-top:10px;text-align:left">${subsHTML(P.subs)}</div></div>`:'');
  $('painA').value=P.pb;$('painAv').textContent=P.pb;P.feel=2;$('feel').innerHTML=FEEL.map((f,i)=>`<button class="chip" data-f="${i}" aria-pressed="${i===2}">${f}</button>`).join('');$('review').innerHTML='';$('save').hidden=false;$('note').value='';$('post').hidden=false;}
 $('painA').oninput=e=>$('painAv').textContent=e.target.value;
 $('feel').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;P.feel=+b.dataset.f;[...$('feel').children].forEach(x=>x.setAttribute('aria-pressed',x===b));};
@@ -646,20 +667,22 @@ function openPreLesson(L){LES=L;preMode='lesson';$('preTitle').textContent=L.n;$
  const last=st.log[st.log.length-1];$('painB').value=last?last.pa:0;preWarn();$('pre').hidden=false;}
 function loadYT(){return new Promise(r=>{if(window.YT&&YT.Player)return r(true);window.onYouTubeIframeAPIReady=()=>r(true);const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>r(false);document.head.appendChild(s);setTimeout(()=>r(!!(window.YT&&YT.Player)),9000);});}
 const vtime=()=>LP.file?$('tv').currentTime:(yt&&yt.getCurrentTime?yt.getCurrentTime():0);
-async function startLesson(){const L=LES;LP={L,file:!!L.file,pb:+$('painB').value,started:Date.now(),bpm:120,rate:1,mir:true,loop:null,tbuf:[],paused:false};
+async function startLesson(){const L=LES;LP={L,mix:!!L.queue,qi:0,file:!!L.file,pb:+$('painB').value,started:Date.now(),bpm:120,rate:1,mir:true,loop:null,tbuf:[],paused:false};
  $('lTitle').textContent=L.n;$('lInfo').textContent=L.file?'AI so tư thế với giáo viên trong video':'AI chấm nhịp, năng lượng và độ an toàn';$('lAmp').innerHTML='<b>Biên độ:</b> '+esc(L.amp);
  $('lp').hidden=false;$('vbox').className='vbox mir';$('lMir').textContent='Soi gương: bật';$('lSpeed').textContent='Tốc độ 1x';$('lLoop').textContent='Lặp đoạn khó';$('lBpm').textContent='Nhịp 120';$('lScore').textContent='0';$('lSubs').innerHTML='';
  SCR.reset(L.file?'match':'free');
  const tv=$('tv'),ytd=$('yt');
  if(L.file){tv.hidden=false;ytd.hidden=true;tv.src=L.file;tv.playbackRate=1;tv.currentTime=0;}
- else{tv.hidden=true;ytd.hidden=false;ytd.innerHTML='<div id="ytp"></div>';const ok=await loadYT();
+ $('lNext').hidden=!L.queue;if(L.queue){$('lTitle').textContent=L.queue[0].n;mixInfo();}
+ else{}
+ if(!L.file){tv.hidden=true;ytd.hidden=false;ytd.innerHTML='<div id="ytp"></div>';const ok=await loadYT();
   if(!ok){ytd.innerHTML='<p style="padding:16px">Không tải được YouTube. Kiểm tra mạng rồi thử lại.</p>';}
-  else yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:L.v||undefined,playerVars:Object.assign({playsinline:1,rel:0,modestbranding:1},L.list?{listType:'playlist',list:L.list}:{})});}
+  else yt=new YT.Player('ytp',{width:'100%',height:'100%',videoId:L.queue?L.queue[0].v:(L.v||undefined),playerVars:Object.assign({playsinline:1,rel:0,modestbranding:1,autoplay:L.queue?1:0},L.list?{listType:'playlist',list:L.list}:{}),events:{onStateChange:e=>{if(e.data===0&&LP&&LP.mix)songEnded();},onError:()=>{if(LP&&LP.mix)songEnded();}}});}
  $('lFb').textContent='Đang bật camera và tải AI...';
  try{await camOpen($('lcam'));}catch(e){camClose();$('lFb').textContent='Không bật được camera. Cho phép camera trong trình duyệt rồi thử lại. Mẹ vẫn xem video được.';}
  if(L.file){if(!lmT){try{lmT=await newLM();}catch(e){}}tv.play().catch(()=>{});}
  speak('Bắt đầu nào! Nhớ giữ tay bên mổ thấp nhé.');lessonLoop();}
-function lessonLoop(){if(!LP)return;requestAnimationFrame(lessonLoop);const now=performance.now();if(!camOn||now-camT<110)return;camT=now;
+function lessonLoop(){if(!LP)return;requestAnimationFrame(lessonLoop);const now=performance.now();if(!camOn||now-camT<110||LP.brk)return;camT=now;
  const v=$('lcam');if(v.readyState<2)return;const tv=$('tv');
  if(LP.loop&&LP.loop.b&&vtime()>LP.loop.b){LP.file?tv.currentTime=LP.loop.a:yt.seekTo(LP.loop.a,true);}
  let targets=null;
@@ -674,8 +697,35 @@ $('lSpeed').onclick=()=>{const R=[1,.75,.5];LP.rate=R[(R.indexOf(LP.rate)+1)%3];
 $('lMir').onclick=()=>{LP.mir=!LP.mir;$('vbox').className='vbox'+(LP.mir?' mir':'');$('lMir').textContent='Soi gương: '+(LP.mir?'bật':'tắt');};
 $('lLoop').onclick=()=>{const t=vtime();if(!LP.loop){LP.loop={a:t};$('lLoop').textContent='Bấm lần nữa ở cuối đoạn';}else if(!LP.loop.b){LP.loop.b=Math.max(t,LP.loop.a+2);$('lLoop').textContent='Đang lặp · bấm để tắt';}else{LP.loop=null;$('lLoop').textContent='Lặp đoạn khó';}};
 $('lBpm').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);if(taps.length>=4){LP.bpm=Math.round(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));}$('lBpm').textContent='Nhịp '+LP.bpm+(taps.length<4?' · gõ tiếp':'');};
-$('lStop').onclick=()=>{if(!LP)return;const L=LP.L;camClose();try{yt&&yt.destroy&&yt.destroy();}catch(e){}yt=null;$('yt').innerHTML='';const tv=$('tv');tv.pause();tv.removeAttribute('src');$('lp').hidden=true;
- const sc=SCR.total();P={s:{id:'les:'+(L.v||L.list||'file'),n:L.n},bpm:LP.bpm,pb:LP.pb,done:1,min:Math.max(1,Math.round((Date.now()-LP.started)/60000)),frames:SCR.frames,safe:SCR.sum.s,score:sc,subs:SCR.frames?SCR.subs():null};LP=null;openPost();};
+$('lStop').onclick=()=>endLesson(true);
+function endLesson(early){if(!LP)return;const L=LP.L;camClose();try{yt&&yt.destroy&&yt.destroy();}catch(e){}yt=null;$('yt').innerHTML='';const tv=$('tv');tv.pause();tv.removeAttribute('src');$('lp').hidden=true;
+ const sc=SCR.total();P={s:{id:'les:'+(L.v||L.list||'file'),n:L.n},bpm:LP.bpm,pb:LP.pb,done:1,min:Math.max(1,Math.round((Date.now()-LP.started)/60000)),frames:SCR.frames,safe:SCR.sum.s,score:sc,subs:SCR.frames?SCR.subs():null};LP=null;
+ if(CH){chainStage(early);return;}openPost();}
+/* ---------- 30-minute remix mix: warm-up (AI) -> YouTube songs -> cool-down (AI) ---------- */
+let CH=null;const MIXMIN=30,COOLMIN=3;
+window._mixShift=m=>{if(CH)CH.started-=m*60000;};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function openPreMix(id){const m=MX[id];if(IN_CLAUDE){openPre('nhe');$('preInfo').textContent='Trong Claude không phát được video YouTube, nên buổi này nhảy 30 phút với biên đạo AI. Muốn nhảy '+m.n+' với giáo viên thật, mở bản web: '+WEB_URL;return;}
+ CH=null;LES=null;preMode='mix';cur=m;$('preTitle').textContent=m.n+' · 30 phút';$('preInfo').textContent='Khởi động 3 phút với biên đạo AI → nhảy liên tục các bài remix với giáo viên thật → thả lỏng 3 phút. Giới hạn tay bên mổ '+st.set.lim+'°.';
+ $('musicBox').hidden=true;useCam=true;$('camOn').setAttribute('aria-pressed',true);const last=st.log[st.log.length-1];$('painB').value=last?last.pa:0;preWarn();$('pre').hidden=false;}
+function startMix(){const m=cur;const keys=m.songs?(m.first?[m.first]:[]).concat(shuffle(m.songs)):shuffle(Object.keys(SONGS));
+ CH={m,stage:'warm',acc:[],started:Date.now(),pb:+$('painB').value,queue:keys.map(k=>SONGS[k]),played:[]};src='app';cur=SS.khoi;start();}
+function chainStage(early){const st0={frames:P.frames||0,safe:P.safe||0,score:P.score,subs:P.subs};CH.acc.push(st0);
+ if(early||CH.stage==='cool')return chainEnd();
+ if(CH.stage==='warm'){CH.stage='yt';LES={n:CH.m.n,queue:CH.queue,amp:MIXAMP};speak('Khởi động xong. Bắt đầu nhảy remix nào!');startLesson();return;}
+ if(CH.stage==='yt'){CH.stage='cool';src='app';cur=SS.tha;speak('Giỏi quá! Giờ thả lỏng nhé.');start();}}
+function chainEnd(){const A_=CH.acc,F=A_.reduce((a,x)=>a+x.frames,0);const sub={};A_.forEach(x=>(x.subs||[]).forEach(([k,v])=>{sub[k]=sub[k]||[0,0];sub[k][0]+=v*x.frames;sub[k][1]+=x.frames;}));
+ P={s:{id:'mix:'+CH.m.id,n:CH.m.n+(CH.played.length?' ('+CH.played.length+' bài: '+CH.played.join(', ')+')':'')},bpm:120,pb:CH.pb,done:1,min:Math.max(1,Math.round((Date.now()-CH.started)/60000)),frames:F,safe:A_.reduce((a,x)=>a+x.safe,0),
+  score:F?Math.round(A_.reduce((a,x)=>a+(x.score||0)*x.frames,0)/F):null,subs:F?Object.entries(sub).map(([k,v])=>[k,v[1]?v[0]/v[1]:0]):null};
+ CH=null;speak('Xong buổi nhảy rồi!'+(P.score!=null?' Mẹ được '+P.score+' điểm.':''));openPost();}
+const mixMin=()=>CH?(Date.now()-CH.started)/60000:0;
+function mixInfo(){if(!LP||!LP.mix)return;$('lInfo').textContent='Phút '+Math.floor(mixMin())+'/'+MIXMIN+' · bài '+(LP.qi+1)+' · '+LP.L.queue[LP.qi].who;}
+setInterval(mixInfo,5000);
+function songEnded(){if(!LP||!LP.mix||LP.brk)return;CH&&CH.played.push(LP.L.queue[LP.qi].n);
+ if(mixMin()>=MIXMIN-COOLMIN-3.5||LP.qi+1>=LP.L.queue.length){endLesson(false);return;}
+ LP.qi++;LP.brk=true;const nx=LP.L.queue[LP.qi];$('lFb').textContent='Nghỉ uống ngụm nước · tiếp theo: '+nx.n;$('lTitle').textContent=nx.n;speak('Nghỉ uống nước mười giây. Bài tiếp theo: '+nx.n);
+ setTimeout(()=>{if(!LP)return;LP.brk=false;if(yt&&yt.loadVideoById){yt.loadVideoById(nx.v);if(LP.rate!==1)setTimeout(()=>yt.setPlaybackRate&&yt.setPlaybackRate(LP.rate),1500);}mixInfo();},10000);}
+$('lNext').onclick=()=>{if(LP&&LP.mix&&!LP.brk){if(yt&&yt.pauseVideo)yt.pauseVideo();songEnded();}};
 
 /* ---------- AI coach ---------- */
 const QUICK=['Hôm nay vai hơi mỏi, nên tập bài nào?','Nhận xét tiến bộ tuần này','Gợi ý lịch tập tuần tới','Vì sao không được đưa tay ra sau lưng?','Nhảy xong nên ăn uống gì?'];
